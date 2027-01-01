@@ -83,6 +83,7 @@ internal sealed class AutoTuneOptionsDialog : Form
         buttons.Controls.Add(run);
         root.Controls.Add(buttons, 0, 3);
         Controls.Add(root);
+        UiTheme.Apply(this);
         _metricMode.SelectedIndexChanged += (_, _) => UpdateThresholdState();
         UpdateThresholdState();
         AcceptButton = run;

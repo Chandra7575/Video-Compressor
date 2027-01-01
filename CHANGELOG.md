@@ -1,5 +1,14 @@
 # Changelog
 
+## UI/UX overhaul — tabbed workspace
+
+- Reorganized the main WinForms window into Queue, Video, Audio, Output & Quality, and Activity tabs.
+- Kept start/cancel actions and current-file/batch progress visible in a persistent footer.
+- Reduced the default queue table to the key batch-review columns while retaining the underlying probe, estimate, and quality data.
+- Added a consistent light Windows desktop theme and restyled the per-file profile editor with separate Video and Audio tabs.
+- Applied shared styling to the FFmpeg manager, comparison preview, and Auto-Tune dialogs; no encoding defaults or FFmpeg command behavior changed.
+
+
 ## v12.0.0 — First C# / WinForms milestone
 
 - Replaced the PowerShell GUI/engine shell with a C# Windows Forms application.

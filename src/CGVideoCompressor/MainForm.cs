@@ -9,7 +9,7 @@ internal sealed class MainForm : Form
 {
     private readonly TextBox _inputFolder = new() { Width = 520, ReadOnly = true };
     private readonly CheckBox _recursive = new() { Text = "Include subfolders", AutoSize = true };
-    private readonly TextBox _outputFolderName = new() { Width = 105, Text = "Compressed" };
+    private readonly TextBox _outputFolderName = new() { Width = 230, Text = "Compressed" };
     private readonly ComboBox _encoder = MakeCombo("CPU x265", "NVIDIA NVENC");
     private readonly ComboBox _resolution = MakeCombo("Original", "720p");
     private readonly ComboBox _fpsMode = MakeCombo(FrameRateModes.Auto, FrameRateModes.KeepSource, FrameRateModes.Force2997);
@@ -78,7 +78,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text = "CG Video Compressor v12.0 Preview 15 — C#";
+        Text = "CG Video Compressor — HEVC Batch Workspace";
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(1080, 720);
         Size = new Size(1420, 900);
@@ -107,109 +107,393 @@ internal sealed class MainForm : Form
         LoadSettings();
         WireEvents();
         _grid.DataSource = _queue;
+        UiTheme.Apply(this);
     }
 
     private Control BuildLayout()
     {
         var root = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill,
-            ColumnCount = 1,
-            RowCount = 6,
-            Padding = new Padding(10)
+            Dock = DockStyle.Fill, Padding = new Padding(14), ColumnCount = 1, RowCount = 3,
+            BackColor = UiTheme.Canvas
         };
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 162));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 68));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 66));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 78));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 125));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 118));
 
-        var folderPanel = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(0, 7, 0, 0) };
-        folderPanel.Controls.Add(new Label { Text = "Input folder:", AutoSize = true, Margin = new Padding(0, 7, 8, 0) });
-        folderPanel.Controls.Add(_inputFolder);
-        folderPanel.Controls.Add(_browseButton);
-        folderPanel.Controls.Add(_recursive);
+        var header = new Panel
+        {
+            Dock = DockStyle.Fill, BackColor = UiTheme.Navy,
+            Padding = new Padding(16, 8, 14, 8), Margin = new Padding(0, 0, 0, 10)
+        };
+        var headerLayout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = UiTheme.Navy
+        };
+        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        headerLayout.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
-        var settingsGroup = new GroupBox { Text = "Global encoding settings", Dock = DockStyle.Fill, Padding = new Padding(8) };
-        var settingsPanel = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = true, AutoScroll = true, FlowDirection = FlowDirection.LeftToRight };
-        settingsPanel.Controls.Add(Labeled("Encoder", _encoder));
-        settingsPanel.Controls.Add(Labeled("Resolution (any source)", _resolution));
-        settingsPanel.Controls.Add(Labeled("Frame rate mode", _fpsMode));
-        settingsPanel.Controls.Add(Labeled("x265 CRF", _crf));
-        settingsPanel.Controls.Add(Labeled("NVENC CQ", _nvencCq));
-        settingsPanel.Controls.Add(Labeled("x265 preset", _x265Preset));
-        settingsPanel.Controls.Add(Labeled("x265 content profile", _x265ContentProfile));
-        settingsPanel.Controls.Add(Labeled("NVENC preset", _nvencPreset));
-        settingsPanel.Controls.Add(Labeled("GOP seconds", _gop));
-        settingsPanel.Controls.Add(_fastStart);
-        settingsPanel.Controls.Add(Labeled("Audio mode", _audioMode));
-        settingsPanel.Controls.Add(Labeled("Gain (%)", _audioGain));
-        settingsPanel.Controls.Add(_peakLimiter);
-        settingsPanel.Controls.Add(Labeled("Target LUFS", _loudnessTarget));
-        settingsPanel.Controls.Add(Labeled("True peak dBTP", _truePeakTarget));
-        settingsPanel.Controls.Add(Labeled("AAC bitrate kbps", _audioBitrate));
-        settingsPanel.Controls.Add(_qualityAssessmentEnabled);
-        settingsPanel.Controls.Add(Labeled("Quality metric", _qualityMetricMode));
-        settingsPanel.Controls.Add(_resumeBatch);
-        settingsPanel.Controls.Add(_discardIfNotSmaller);
-        settingsPanel.Controls.Add(_resetCheckpointButton);
-        settingsPanel.Controls.Add(Labeled("Output folder", _outputFolderName));
-        settingsGroup.Controls.Add(settingsPanel);
+        var brand = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2,
+            BackColor = UiTheme.Navy, Margin = Padding.Empty
+        };
+        brand.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
+        brand.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        brand.Controls.Add(new Label
+        {
+            Text = "CG VIDEO COMPRESSOR", Dock = DockStyle.Fill,
+            Font = new Font("Segoe UI", 16f, FontStyle.Bold),
+            ForeColor = Color.White, TextAlign = ContentAlignment.MiddleLeft
+        }, 0, 0);
+        brand.Controls.Add(new Label
+        {
+            Text = "Batch HEVC encoding  ·  CPU x265 and NVIDIA NVENC",
+            Dock = DockStyle.Fill, Font = new Font("Segoe UI", 9f),
+            ForeColor = Color.FromArgb(205, 216, 232), TextAlign = ContentAlignment.MiddleLeft
+        }, 0, 1);
 
-        var actionPanel = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = true, Padding = new Padding(0, 5, 0, 0), AutoScroll = true };
-        actionPanel.Controls.Add(_scanButton);
-        actionPanel.Controls.Add(_estimateButton);
-        actionPanel.Controls.Add(_benchmarkButton);
-        actionPanel.Controls.Add(_perFileSettingsButton);
-        actionPanel.Controls.Add(_compareButton);
-        actionPanel.Controls.Add(_manageFfmpegButton);
-        actionPanel.Controls.Add(_startButton);
-        actionPanel.Controls.Add(_cancelButton);
-        actionPanel.Controls.Add(_openOutputButton);
-        actionPanel.Controls.Add(_openBatchReportButton);
-        actionPanel.Controls.Add(_statusLabel);
-        actionPanel.Controls.Add(new Label { Text = "   v12.0 C# · auto-tune · profiles · CG tuning · audio · estimates · quality · resume · compare · FFmpeg manager", AutoSize = true, ForeColor = Color.DimGray, Margin = new Padding(12, 8, 0, 0) });
+        var headerActions = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft,
+            WrapContents = false, BackColor = UiTheme.Navy,
+            Padding = new Padding(0, 8, 0, 0), Margin = Padding.Empty
+        };
+        _manageFfmpegButton.Text = "FFmpeg tools";
+        _manageFfmpegButton.Margin = new Padding(8, 0, 0, 0);
+        _statusLabel.ForeColor = Color.White;
+        _statusLabel.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
+        _statusLabel.Margin = new Padding(10, 8, 8, 0);
+        headerActions.Controls.Add(_manageFfmpegButton);
+        headerActions.Controls.Add(_statusLabel);
+        headerLayout.Controls.Add(brand, 0, 0);
+        headerLayout.Controls.Add(headerActions, 1, 0);
+        header.Controls.Add(headerLayout);
 
-        var progressGroup = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2, Padding = new Padding(0, 5, 0, 0) };
-        progressGroup.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        progressGroup.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        progressGroup.RowStyles.Add(new RowStyle(SizeType.Absolute, 22));
-        progressGroup.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        progressGroup.Controls.Add(_fileProgressLabel, 0, 0);
-        progressGroup.Controls.Add(_batchProgressLabel, 1, 0);
-        progressGroup.Controls.Add(_fileProgress, 0, 1);
-        progressGroup.Controls.Add(_batchProgress, 1, 1);
+        var tabs = new TabControl
+        {
+            Dock = DockStyle.Fill, Padding = new Point(18, 7),
+            Font = new Font("Segoe UI", 9.5f), BackColor = UiTheme.Canvas,
+            Margin = new Padding(0, 0, 0, 10)
+        };
+        tabs.TabPages.Add(new TabPage("Queue") { BackColor = UiTheme.Canvas, Padding = new Padding(8) });
+        tabs.TabPages.Add(new TabPage("Video") { BackColor = UiTheme.Canvas, Padding = new Padding(8) });
+        tabs.TabPages.Add(new TabPage("Audio") { BackColor = UiTheme.Canvas, Padding = new Padding(8) });
+        tabs.TabPages.Add(new TabPage("Output & Quality") { BackColor = UiTheme.Canvas, Padding = new Padding(8) });
+        tabs.TabPages.Add(new TabPage("Activity") { BackColor = UiTheme.Canvas, Padding = new Padding(8) });
+        tabs.TabPages[0].Controls.Add(BuildQueuePage());
+        tabs.TabPages[1].Controls.Add(BuildVideoPage());
+        tabs.TabPages[2].Controls.Add(BuildAudioPage());
+        tabs.TabPages[3].Controls.Add(BuildOutputQualityPage());
+        tabs.TabPages[4].Controls.Add(BuildActivityPage());
 
-        var logGroup = new GroupBox { Text = "Activity / diagnostics", Dock = DockStyle.Fill, Padding = new Padding(6) };
-        logGroup.Controls.Add(_log);
-
-        root.Controls.Add(folderPanel, 0, 0);
-        root.Controls.Add(settingsGroup, 0, 1);
-        root.Controls.Add(actionPanel, 0, 2);
-        root.Controls.Add(_grid, 0, 3);
-        root.Controls.Add(progressGroup, 0, 4);
-        root.Controls.Add(logGroup, 0, 5);
+        root.Controls.Add(header, 0, 0);
+        root.Controls.Add(tabs, 0, 1);
+        root.Controls.Add(BuildCommandFooter(), 0, 2);
         return root;
+    }
+
+    private Control BuildQueuePage()
+    {
+        var page = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, Padding = new Padding(6), ColumnCount = 1, RowCount = 3,
+            BackColor = UiTheme.Canvas
+        };
+        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 104));
+        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
+        page.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        var sourceFields = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1,
+            BackColor = Color.White, Padding = new Padding(0, 3, 0, 0)
+        };
+        sourceFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        sourceFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 116));
+        sourceFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 176));
+        _inputFolder.Dock = DockStyle.Fill;
+        _inputFolder.Margin = new Padding(4, 3, 8, 3);
+        _browseButton.Text = "Browse...";
+        _browseButton.Dock = DockStyle.Fill;
+        _browseButton.Margin = new Padding(0, 2, 8, 2);
+        _recursive.Text = "Include subfolders";
+        _recursive.Anchor = AnchorStyles.Left;
+        _recursive.Margin = new Padding(4, 9, 0, 0);
+        sourceFields.Controls.Add(_inputFolder, 0, 0);
+        sourceFields.Controls.Add(_browseButton, 1, 0);
+        sourceFields.Controls.Add(_recursive, 2, 0);
+        page.Controls.Add(CreateCard(
+            "SOURCE FOLDER",
+            "Choose a folder containing MP4 or MPEG-TS videos. Scanning reads metadata; it does not modify source files.",
+            sourceFields), 0, 0);
+
+        var queueToolbar = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = false, AutoScroll = true, BackColor = UiTheme.Canvas,
+            Padding = new Padding(2, 8, 2, 4), Margin = Padding.Empty
+        };
+        queueToolbar.Controls.Add(new Label
+        {
+            Text = "QUEUE", AutoSize = true, Font = new Font("Segoe UI", 10f, FontStyle.Bold),
+            ForeColor = UiTheme.Ink, Margin = new Padding(4, 9, 12, 0)
+        });
+        _scanButton.Text = "Scan / Analyze";
+        _estimateButton.Text = "Estimate sizes";
+        _benchmarkButton.Text = "Benchmark";
+        _perFileSettingsButton.Text = "Per-file settings";
+        _compareButton.Text = "Compare";
+        queueToolbar.Controls.Add(_scanButton);
+        queueToolbar.Controls.Add(_estimateButton);
+        queueToolbar.Controls.Add(_perFileSettingsButton);
+        queueToolbar.Controls.Add(_benchmarkButton);
+        queueToolbar.Controls.Add(_compareButton);
+        page.Controls.Add(queueToolbar, 0, 1);
+
+        var gridHost = new Panel
+        {
+            Dock = DockStyle.Fill, BackColor = Color.White,
+            BorderStyle = BorderStyle.FixedSingle, Padding = new Padding(1),
+            Margin = new Padding(0, 2, 0, 0)
+        };
+        _grid.Dock = DockStyle.Fill;
+        gridHost.Controls.Add(_grid);
+        page.Controls.Add(gridHost, 0, 2);
+        return page;
+    }
+
+    private Control BuildVideoPage()
+    {
+        var videoFlow = CreateSettingsFlow();
+        videoFlow.Controls.Add(Labeled("Encoder", _encoder));
+        videoFlow.Controls.Add(Labeled("Output resolution", _resolution));
+        videoFlow.Controls.Add(Labeled("Frame rate", _fpsMode));
+        videoFlow.Controls.Add(Labeled("GOP length (seconds)", _gop));
+        var videoCard = CreateCard(
+            "VIDEO OUTPUT",
+            "Choose the video encoder and output timing. Original resolution is preserved unless 720p is selected.",
+            videoFlow);
+
+        var qualityFlow = CreateSettingsFlow();
+        qualityFlow.Controls.Add(Labeled("x265 quality (CRF)", _crf));
+        qualityFlow.Controls.Add(Labeled("x265 preset", _x265Preset));
+        qualityFlow.Controls.Add(Labeled("x265 content profile", _x265ContentProfile));
+        qualityFlow.Controls.Add(Labeled("NVENC quality (CQ)", _nvencCq));
+        qualityFlow.Controls.Add(Labeled("NVENC preset", _nvencPreset));
+        qualityFlow.Controls.Add(_fastStart);
+        var qualityCard = CreateCard(
+            "ENCODER QUALITY",
+            "CPU x265 and NVIDIA NVENC expose separate quality controls. Controls not used by the selected encoder are disabled.",
+            qualityFlow);
+        return BuildTwoCardPage(videoCard, qualityCard);
+    }
+
+    private Control BuildAudioPage()
+    {
+        var modeFlow = CreateSettingsFlow();
+        modeFlow.Controls.Add(Labeled("Audio handling", _audioMode));
+        modeFlow.Controls.Add(Labeled("Gain (%)", _audioGain));
+        modeFlow.Controls.Add(_peakLimiter);
+        var modeCard = CreateCard(
+            "AUDIO MODE",
+            "Keep original avoids audio re-encoding where the MP4 container supports it. Gain and EBU R128 process audio.",
+            modeFlow);
+
+        var processingFlow = CreateSettingsFlow();
+        processingFlow.Controls.Add(Labeled("Integrated loudness target (LUFS)", _loudnessTarget));
+        processingFlow.Controls.Add(Labeled("True peak ceiling (dBTP)", _truePeakTarget));
+        processingFlow.Controls.Add(Labeled("AAC bitrate per track (kbps)", _audioBitrate));
+        var processingCard = CreateCard(
+            "AUDIO PROCESSING",
+            "These controls activate only when the selected audio mode needs them. Limiting is available when boosting above 100%.",
+            processingFlow);
+        return BuildTwoCardPage(modeCard, processingCard);
+    }
+
+    private Control BuildOutputQualityPage()
+    {
+        var page = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, Padding = new Padding(6), ColumnCount = 2, RowCount = 2,
+            BackColor = UiTheme.Canvas
+        };
+        page.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        page.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        page.RowStyles.Add(new RowStyle(SizeType.Percent, 47));
+        page.RowStyles.Add(new RowStyle(SizeType.Percent, 53));
+
+        var destinationFlow = CreateSettingsFlow();
+        destinationFlow.Controls.Add(Labeled("Output subfolder name", _outputFolderName));
+        var destinationCard = CreateCard(
+            "OUTPUT DESTINATION",
+            "The output folder is created inside the selected source folder. Existing output files are not overwritten.",
+            destinationFlow);
+
+        var qualityFlow = CreateSettingsFlow();
+        qualityFlow.Controls.Add(_qualityAssessmentEnabled);
+        qualityFlow.Controls.Add(Labeled("Quality metric", _qualityMetricMode));
+        var qualityCard = CreateCard(
+            "QUALITY ASSESSMENT",
+            "Optional post-encode comparison. Auto prefers VMAF and falls back to SSIM when libvmaf is unavailable.",
+            qualityFlow);
+
+        var batchFlow = CreateSettingsFlow();
+        batchFlow.Controls.Add(_resumeBatch);
+        batchFlow.Controls.Add(_discardIfNotSmaller);
+        batchFlow.Controls.Add(_resetCheckpointButton);
+        var batchCard = CreateCard(
+            "BATCH SAFETY",
+            "Resume reuses only validated outputs. The not-smaller policy discards only a new temporary candidate when it is not smaller than the source.",
+            batchFlow);
+
+        page.Controls.Add(destinationCard, 0, 0);
+        page.Controls.Add(qualityCard, 1, 0);
+        page.Controls.Add(batchCard, 0, 1);
+        page.SetColumnSpan(batchCard, 2);
+        return page;
+    }
+
+    private Control BuildActivityPage()
+    {
+        _log.Dock = DockStyle.Fill;
+        var card = CreateCard(
+            "ACTIVITY LOG",
+            "Detailed scan, FFmpeg, encoding, validation and resume messages appear here.",
+            _log);
+        var page = new Panel { Dock = DockStyle.Fill, Padding = new Padding(6), BackColor = UiTheme.Canvas };
+        page.Controls.Add(card);
+        return page;
+    }
+
+    private Control BuildCommandFooter()
+    {
+        var footer = new Panel
+        {
+            Dock = DockStyle.Fill, BackColor = Color.White,
+            BorderStyle = BorderStyle.FixedSingle, Padding = new Padding(12),
+            Margin = new Padding(0, 10, 0, 0)
+        };
+        var layout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = Color.White
+        };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 64));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 36));
+
+        var progressLayout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4,
+            BackColor = Color.White, Padding = new Padding(0, 1, 12, 0)
+        };
+        progressLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 20));
+        progressLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        progressLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 20));
+        progressLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        _fileProgressLabel.Text = "Current file: idle";
+        _batchProgressLabel.Text = "Batch: 0 / 0";
+        _fileProgress.Dock = DockStyle.Fill;
+        _batchProgress.Dock = DockStyle.Fill;
+        _fileProgressLabel.Dock = DockStyle.Fill;
+        _batchProgressLabel.Dock = DockStyle.Fill;
+        progressLayout.Controls.Add(_fileProgressLabel, 0, 0);
+        progressLayout.Controls.Add(_fileProgress, 0, 1);
+        progressLayout.Controls.Add(_batchProgressLabel, 0, 2);
+        progressLayout.Controls.Add(_batchProgress, 0, 3);
+
+        var actions = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 2,
+            BackColor = Color.White, Padding = new Padding(8, 0, 0, 0)
+        };
+        actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 62));
+        actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38));
+        actions.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        actions.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+        _startButton.Text = "Start compression";
+        _cancelButton.Text = "Cancel";
+        _openOutputButton.Text = "Open output";
+        _openBatchReportButton.Text = "Batch report";
+        foreach (Button button in new[] { _startButton, _cancelButton, _openOutputButton, _openBatchReportButton })
+        {
+            button.Dock = DockStyle.Fill;
+            button.Margin = new Padding(4);
+        }
+        actions.Controls.Add(_startButton, 0, 0);
+        actions.Controls.Add(_cancelButton, 1, 0);
+        actions.Controls.Add(_openOutputButton, 0, 1);
+        actions.Controls.Add(_openBatchReportButton, 1, 1);
+        layout.Controls.Add(progressLayout, 0, 0);
+        layout.Controls.Add(actions, 1, 0);
+        footer.Controls.Add(layout);
+        return footer;
+    }
+
+    private static Control BuildTwoCardPage(Control first, Control second)
+    {
+        var page = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, Padding = new Padding(6), ColumnCount = 2, RowCount = 1,
+            BackColor = UiTheme.Canvas
+        };
+        page.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        page.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        page.Controls.Add(first, 0, 0);
+        page.Controls.Add(second, 1, 0);
+        return page;
+    }
+
+    private static FlowLayoutPanel CreateSettingsFlow()
+        => new()
+        {
+            Dock = DockStyle.Fill, AutoScroll = true, WrapContents = true,
+            FlowDirection = FlowDirection.LeftToRight, BackColor = Color.White,
+            Padding = new Padding(2, 4, 2, 2), Margin = Padding.Empty
+        };
+
+    private static Panel CreateCard(string title, string description, Control content)
+    {
+        var card = new Panel
+        {
+            Dock = DockStyle.Fill, Padding = new Padding(14), Margin = new Padding(8),
+            BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle
+        };
+        var layout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3,
+            BackColor = Color.White, Margin = Padding.Empty
+        };
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 27));
+        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+        layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        layout.Controls.Add(new Label
+        {
+            Text = title, Dock = DockStyle.Fill, Font = new Font("Segoe UI", 10f, FontStyle.Bold),
+            ForeColor = UiTheme.Ink, TextAlign = ContentAlignment.MiddleLeft
+        }, 0, 0);
+        layout.Controls.Add(new Label
+        {
+            Text = description, Dock = DockStyle.Fill, Font = new Font("Segoe UI", 8.5f),
+            ForeColor = UiTheme.Muted, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft
+        }, 0, 1);
+        content.Dock = DockStyle.Fill;
+        content.Margin = Padding.Empty;
+        layout.Controls.Add(content, 0, 2);
+        card.Controls.Add(layout);
+        return card;
     }
 
     private void BuildGrid()
     {
-        AddColumn("File", "FileName", 2.0f);
-        AddColumn("Profile", "ProfileLabel", 1.25f);
-        AddColumn("Size", "SizeText", 0.75f);
-        AddColumn("Type", "Extension", 0.45f);
-        AddColumn("Codec", "Codec", 0.65f);
-        AddColumn("Resolution", "Resolution", 0.75f);
-        AddColumn("FPS", "Fps", 0.45f);
-        AddColumn("Duration", "Duration", 0.65f);
-        AddColumn("Audio", "Audio", 0.45f);
-        AddColumn("Source bitrate", "Bitrate", 0.7f);
+        AddColumn("File", "FileName", 2.3f);
+        AddColumn("Profile", "ProfileLabel", 0.9f);
+        AddColumn("Source size", "SizeText", 0.8f);
+        AddColumn("Resolution", "Resolution", 0.8f);
+        AddColumn("FPS", "Fps", 0.55f);
+        AddColumn("Duration", "Duration", 0.75f);
         AddColumn("Est. size", "PredictedSize", 0.85f);
-        AddColumn("Est. total rate", "PredictedBitrate", 0.8f);
-        AddColumn("Quality", "QualityText", 0.85f);
-        AddColumn("Quality status", "QualityStatus", 0.8f);
-        AddColumn("Status", "Status", 0.9f);
+        AddColumn("Quality", "QualityText", 0.75f);
+        AddColumn("Status", "Status", 1.2f);
     }
 
     private void AddColumn(string header, string property, float fill)
@@ -225,22 +509,28 @@ internal sealed class MainForm : Form
 
     private static ComboBox MakeCombo(params string[] values)
     {
-        var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 145 };
+        var combo = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 195 };
         combo.Items.AddRange(values);
         combo.SelectedIndex = 0;
         return combo;
     }
 
-    private static NumericUpDown MakeNumber(int min, int max, int value) => new() { Minimum = min, Maximum = max, Value = value, Width = 58 };
+    private static NumericUpDown MakeNumber(int min, int max, int value) => new() { Minimum = min, Maximum = max, Value = value, Width = 82 };
     private static NumericUpDown MakeDecimalNumber(decimal min, decimal max, decimal value, int decimalPlaces, decimal increment) => new()
     {
-        Minimum = min, Maximum = max, Value = value, DecimalPlaces = decimalPlaces, Increment = increment, Width = 64
+        Minimum = min, Maximum = max, Value = value, DecimalPlaces = decimalPlaces, Increment = increment, Width = 92
     };
 
     private static Control Labeled(string title, Control control)
     {
-        var panel = new FlowLayoutPanel { AutoSize = true, WrapContents = false, FlowDirection = FlowDirection.TopDown, Margin = new Padding(4, 2, 8, 2) };
-        panel.Controls.Add(new Label { Text = title, AutoSize = true, ForeColor = Color.DimGray });
+        var panel = new FlowLayoutPanel
+        {
+            AutoSize = false, Width = 228, Height = 66, WrapContents = false,
+            FlowDirection = FlowDirection.TopDown, Margin = new Padding(6, 5, 10, 5),
+            Padding = Padding.Empty, BackColor = Color.White
+        };
+        panel.Controls.Add(new Label { Text = title, AutoSize = true, ForeColor = UiTheme.Muted, Margin = new Padding(0, 0, 0, 5) });
+        control.Margin = Padding.Empty;
         panel.Controls.Add(control);
         return panel;
     }

@@ -90,6 +90,7 @@ internal sealed class ComparisonPreviewDialog : Form
         buttons.Controls.Add(create);
         root.Controls.Add(buttons, 0, 4);
         Controls.Add(root);
+        UiTheme.Apply(this);
         AcceptButton = create;
         CancelButton = cancel;
     }

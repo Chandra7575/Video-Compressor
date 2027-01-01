@@ -418,3 +418,25 @@ Static source review performed: project XML parsed; all C# files were checked fo
 - This is a diagnostic compatibility build, not a permanent security-policy decision. It reduces CET Shadow Stack protection for these processes and should be retained in a production build only if required and accepted.
 - Rebuild and test both artifacts on the user's Windows 10 machine. If the smoke test displays its form, then test the compressor folder-deployment artifact. If the smoke test still fails, capture the console output and `%TEMP%\\CGVideoCompressor-WinFormsSmokeTest.log`.
 - Windows Forms execution on the target PC remains the deciding validation; a successful CI publish alone does not prove runtime compatibility.
+
+## UI/UX overhaul — tabbed WinForms workspace
+
+### Design references
+- HandBrake separates output controls into Summary, Dimensions, Filters, Video, Audio, Subtitles, and Chapters; this application adopts the relevant Video and Audio separation without adding unrelated workflows. Reference: https://handbrake.fr/docs/en/latest/.
+- Shutter Encoder documents a central file list, render queue, and saved presets alongside a broad FFmpeg options surface. The redesign keeps the queue central and moves less frequently used settings out of the queue workspace. Reference: https://www.shutterencoder.com/documentation/.
+- Microsoft Windows navigation guidance emphasizes simplicity, consistency, clear destination labels, and avoiding too many prominent navigation choices. Reference: https://learn.microsoft.com/en-us/windows/apps/design/basics/navigation-basics.
+
+### Layout changes
+- Main navigation: Queue, Video, Audio, Output & Quality, Activity.
+- Persistent top-level brand/tool header; FFmpeg management is available without occupying queue space.
+- Persistent footer contains current-file and batch progress, Start compression, Cancel, Open output, and Batch report actions.
+- Queue workspace focuses on the source folder, scan/estimate actions, selected-file tools, and a reduced set of high-value columns.
+- Encoder, audio processing, output policy, quality assessment, and resume settings are grouped by task.
+- Per-file profiles now use separate Video and Audio tabs.
+- Shared color, typography, button, form-control, and grid styling is applied across the main form and supporting dialogs.
+
+### Behavior preservation checks
+- Reused the existing control instances so event wiring, persisted settings, validation, estimates, per-file profiles, and batch processing continue to use the same values.
+- No FFmpeg arguments, quality formulas, file naming, checkpoint rules, or encoding defaults were intentionally changed.
+- The project CET compatibility override remains set on this diagnostic branch.
+- Build and Windows GUI validation are required after the layout rewrite, including window resizing, high-DPI scaling, enabled/disabled controls, dialog layout, and a short encode.

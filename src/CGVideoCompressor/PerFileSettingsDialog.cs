@@ -32,7 +32,7 @@ internal sealed class PerFileSettingsDialog : Form
         MaximizeBox = false;
         MinimizeBox = false;
         ShowInTaskbar = false;
-        ClientSize = new Size(790, 690);
+        ClientSize = new Size(850, 650);
         Font = new Font("Segoe UI", 9f);
 
         Select(_encoder, initial.Encoder);
@@ -54,45 +54,82 @@ internal sealed class PerFileSettingsDialog : Form
         _truePeakTarget.Value = Math.Clamp((decimal)initial.TruePeakTargetDbtp, _truePeakTarget.Minimum, _truePeakTarget.Maximum);
         _audioBitrate.Value = Math.Clamp(initial.AudioBitrateKbps, (int)_audioBitrate.Minimum, (int)_audioBitrate.Maximum);
 
-        var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(14), ColumnCount = 1, RowCount = 4 };
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
-        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
-
-        var heading = new Label
+        var root = new TableLayoutPanel
         {
-            Text = "Video: " + fileName + Environment.NewLine + "These settings are a saved snapshot for this file; global changes will not alter this profile.",
-            Dock = DockStyle.Fill,
-            AutoEllipsis = true
+            Dock = DockStyle.Fill, Padding = new Padding(14), ColumnCount = 1, RowCount = 4
         };
-        root.Controls.Add(heading, 0, 0);
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
+        root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+        root.Controls.Add(new Label
+        {
+            Text = "Custom settings for: " + fileName + Environment.NewLine +
+                   "This profile is saved for this video. Later global setting changes will not alter it.",
+            Dock = DockStyle.Fill, AutoEllipsis = true,
+            Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), ForeColor = UiTheme.Ink
+        }, 0, 0);
 
-        var fields = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 9, Padding = new Padding(0, 8, 0, 0) };
-        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        for (int i = 0; i < 9; i++) fields.RowStyles.Add(new RowStyle(SizeType.Percent, 11.111f));
-        fields.Controls.Add(Labeled("Encoder", _encoder), 0, 0);
-        fields.Controls.Add(Labeled("Output resolution", _resolution), 1, 0);
-        fields.Controls.Add(Labeled("Frame rate mode", _fpsMode), 0, 1);
-        fields.Controls.Add(Labeled("GOP seconds", _gop), 1, 1);
-        fields.Controls.Add(Labeled("x265 CRF", _crf), 0, 2);
-        fields.Controls.Add(Labeled("NVIDIA CQ", _nvencCq), 1, 2);
-        fields.Controls.Add(Labeled("x265 preset", _x265Preset), 0, 3);
-        fields.Controls.Add(Labeled("NVENC preset", _nvencPreset), 1, 3);
-        fields.Controls.Add(Labeled("x265 content profile", _x265ContentProfile), 0, 4);
-        fields.Controls.Add(_fastStart, 1, 4);
-        fields.Controls.Add(Labeled("Audio mode", _audioMode), 0, 5);
-        fields.Controls.Add(Labeled("Gain (%)", _audioGain), 1, 5);
-        fields.Controls.Add(_peakLimiter, 0, 6);
-        fields.Controls.Add(Labeled("Target LUFS", _loudnessTarget), 1, 6);
-        fields.Controls.Add(Labeled("True peak dBTP", _truePeakTarget), 0, 7);
-        fields.Controls.Add(Labeled("AAC bitrate kbps", _audioBitrate), 1, 7);
-        fields.Controls.Add(_encoderHelp, 0, 8);
-        fields.SetColumnSpan(_encoderHelp, 2);
-        root.Controls.Add(fields, 0, 1);
+        var tabs = new TabControl { Dock = DockStyle.Fill, Padding = new Point(16, 7) };
+        var videoTab = new TabPage("Video") { Padding = new Padding(12), BackColor = UiTheme.Canvas };
+        var audioTab = new TabPage("Audio") { Padding = new Padding(12), BackColor = UiTheme.Canvas };
 
-        var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, WrapContents = false, Padding = new Padding(0, 6, 0, 0) };
+        var videoFields = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 6,
+            BackColor = UiTheme.Canvas, Padding = new Padding(4)
+        };
+        videoFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        videoFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        for (int i = 0; i < 5; i++) videoFields.RowStyles.Add(new RowStyle(SizeType.Percent, 18));
+        videoFields.RowStyles.Add(new RowStyle(SizeType.Percent, 10));
+        videoFields.Controls.Add(Labeled("Encoder", _encoder), 0, 0);
+        videoFields.Controls.Add(Labeled("Output resolution", _resolution), 1, 0);
+        videoFields.Controls.Add(Labeled("Frame rate", _fpsMode), 0, 1);
+        videoFields.Controls.Add(Labeled("GOP length (seconds)", _gop), 1, 1);
+        videoFields.Controls.Add(Labeled("x265 quality (CRF)", _crf), 0, 2);
+        videoFields.Controls.Add(Labeled("NVIDIA quality (CQ)", _nvencCq), 1, 2);
+        videoFields.Controls.Add(Labeled("x265 preset", _x265Preset), 0, 3);
+        videoFields.Controls.Add(Labeled("NVENC preset", _nvencPreset), 1, 3);
+        videoFields.Controls.Add(Labeled("x265 content profile", _x265ContentProfile), 0, 4);
+        videoFields.Controls.Add(_fastStart, 1, 4);
+        videoFields.Controls.Add(_encoderHelp, 0, 5);
+        videoFields.SetColumnSpan(_encoderHelp, 2);
+        videoTab.Controls.Add(videoFields);
+
+        var audioFields = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 4,
+            BackColor = UiTheme.Canvas, Padding = new Padding(4)
+        };
+        audioFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        audioFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        for (int i = 0; i < 3; i++) audioFields.RowStyles.Add(new RowStyle(SizeType.Percent, 27));
+        audioFields.RowStyles.Add(new RowStyle(SizeType.Percent, 19));
+        audioFields.Controls.Add(Labeled("Audio handling", _audioMode), 0, 0);
+        audioFields.Controls.Add(Labeled("Gain (%)", _audioGain), 1, 0);
+        audioFields.Controls.Add(_peakLimiter, 0, 1);
+        audioFields.Controls.Add(Labeled("Integrated loudness target (LUFS)", _loudnessTarget), 1, 1);
+        audioFields.Controls.Add(Labeled("True peak ceiling (dBTP)", _truePeakTarget), 0, 2);
+        audioFields.Controls.Add(Labeled("AAC bitrate per track (kbps)", _audioBitrate), 1, 2);
+        var audioHelp = new Label
+        {
+            Text = "Keep original copies compatible audio streams. Gain and EBU R128 encode audio to AAC when processing is required.",
+            Dock = DockStyle.Fill, ForeColor = UiTheme.Muted, AutoEllipsis = true
+        };
+        audioFields.Controls.Add(audioHelp, 0, 3);
+        audioFields.SetColumnSpan(audioHelp, 2);
+        audioTab.Controls.Add(audioFields);
+
+        tabs.TabPages.Add(videoTab);
+        tabs.TabPages.Add(audioTab);
+        root.Controls.Add(tabs, 0, 1);
+
+        var buttons = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft,
+            WrapContents = false, Padding = new Padding(0, 7, 0, 0)
+        };
         var cancel = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
         var useGlobal = new Button { Text = "Use global settings", AutoSize = true };
         var save = new Button { Text = "Save custom profile", AutoSize = true };
@@ -108,8 +145,13 @@ internal sealed class PerFileSettingsDialog : Form
         buttons.Controls.Add(useGlobal);
         buttons.Controls.Add(save);
         root.Controls.Add(buttons, 0, 2);
-        root.Controls.Add(new Label { Text = "Tip: 720p fits landscape into 1280×720 or portrait into 720×1280, preserving aspect ratio and never enlarging smaller sources.", Dock = DockStyle.Fill, ForeColor = Color.DimGray }, 0, 3);
+        root.Controls.Add(new Label
+        {
+            Text = "720p preserves aspect ratio, fits landscape into 1280×720 or portrait into 720×1280, and never enlarges smaller sources.",
+            Dock = DockStyle.Fill, ForeColor = UiTheme.Muted, AutoEllipsis = true
+        }, 0, 3);
         Controls.Add(root);
+        UiTheme.Apply(this);
 
         _encoder.SelectedIndexChanged += (_, _) => UpdateEncoderControls();
         _x265ContentProfile.SelectedIndexChanged += (_, _) => UpdateEncoderControls();
@@ -200,8 +242,13 @@ internal sealed class PerFileSettingsDialog : Form
 
     private static Control Labeled(string label, Control control)
     {
-        var panel = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.TopDown, WrapContents = false, Margin = new Padding(4, 2, 8, 2) };
-        panel.Controls.Add(new Label { Text = label, AutoSize = true, ForeColor = Color.DimGray });
+        var panel = new FlowLayoutPanel
+        {
+            AutoSize = false, Width = 245, Height = 68, FlowDirection = FlowDirection.TopDown,
+            WrapContents = false, Margin = new Padding(6), BackColor = UiTheme.Canvas
+        };
+        panel.Controls.Add(new Label { Text = label, AutoSize = true, ForeColor = UiTheme.Muted, Margin = new Padding(0, 0, 0, 5) });
+        control.Margin = Padding.Empty;
         panel.Controls.Add(control);
         return panel;
     }

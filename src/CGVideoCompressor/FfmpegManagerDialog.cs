@@ -101,6 +101,7 @@ internal sealed class FfmpegManagerDialog : Form
         root.Controls.Add(progressPanel, 0, 6);
         root.Controls.Add(logGroup, 0, 7);
         Controls.Add(root);
+        UiTheme.Apply(this);
 
         _installButton.Click += async (_, _) => await InstallLatestAsync();
         _updateButton.Click += async (_, _) => await CheckForUpdatesAsync();
