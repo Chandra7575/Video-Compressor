@@ -5,6 +5,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <CetCompat>false</CetCompat>
     <AssemblyName>CGVideoCompressor</AssemblyName>
     <RootNamespace>CGVideoCompressor</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
