@@ -1,8 +1,8 @@
-name: Windows x64 build
+name: Windows x64 folder-deployment diagnostic
 
 on:
   push:
-    branches: [ main, "release/**" ]
+    branches: [ main, "release/**", "diagnostic/**" ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -19,18 +19,18 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Publish self-contained Windows x64 application
+      - name: Publish self-contained Windows x64 folder deployment
         run: >-
           dotnet publish src/CGVideoCompressor/CGVideoCompressor.csproj
           -c Release -r win-x64 --self-contained true
-          -p:PublishSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true
-          -p:EnableCompressionInSingleFile=true
+          -p:PublishSingleFile=false
+          -p:IncludeNativeLibrariesForSelfExtract=false
+          -p:EnableCompressionInSingleFile=false
           -o publish
 
-      - name: Upload application artifact
+      - name: Upload application folder
         uses: actions/upload-artifact@v4
         with:
-          name: CGVideoCompressor-win-x64
-          path: publish/CGVideoCompressor.exe
+          name: CGVideoCompressor-win-x64-folder-deploy
+          path: publish/**
           if-no-files-found: error
