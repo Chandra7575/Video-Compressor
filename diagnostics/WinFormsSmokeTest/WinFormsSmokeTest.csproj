@@ -5,6 +5,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <CetCompat>false</CetCompat>
     <AssemblyName>WinFormsSmokeTest</AssemblyName>
     <RootNamespace>WinFormsSmokeTest</RootNamespace>
   </PropertyGroup>
