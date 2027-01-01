@@ -60,14 +60,14 @@ internal static class UiTheme
                 case GroupBox group:
                     group.ForeColor = Ink;
                     break;
-                case Panel panel when panel.BackColor == SystemColors.Control:
-                    panel.BackColor = Canvas;
-                    break;
                 case TableLayoutPanel table when table.BackColor == SystemColors.Control:
                     table.BackColor = Canvas;
                     break;
                 case FlowLayoutPanel flow when flow.BackColor == SystemColors.Control:
                     flow.BackColor = Canvas;
+                    break;
+                case Panel panel when panel.BackColor == SystemColors.Control:
+                    panel.BackColor = Canvas;
                     break;
             }
 
