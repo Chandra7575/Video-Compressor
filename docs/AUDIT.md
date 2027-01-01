@@ -410,3 +410,11 @@ Static source review performed: project XML parsed; all C# files were checked fo
 - Re-ran the synthetic 640×360 CRF 22/24/26/28 comparison: SSIM remained 0.997010 / 0.995959 / 0.993743 / 0.991960, and sample sizes remained 11,433 / 10,938 / 10,634 / 10,687 bytes. At SSIM ≥0.993, CRF 26 is the smallest passing sample; CRF 28 is slightly larger and below threshold.
 - Rechecked Preview 15 source lexing and project/manifest XML parsing. The container still has no .NET SDK or Windows Forms toolchain, so no C# compilation or Windows GUI claims are made.
 - Windows CI follow-up (2027-01-02): The first Actions build restored the .NET 10 project and reached compilation, then reported CS0136 because the Gain (%) limiter declared `preEncodeCeilingDb` and `ceiling` in a nested scope that conflicts with the EBU R128 declarations. Renamed only the Gain (%) locals to `gainPreEncodeCeilingDb` and `gainCeiling`; calculations and filter behavior are unchanged. A new CI run is required to validate the correction.
+
+## Windows 10 CET compatibility diagnostic
+
+- Added `<CetCompat>false</CetCompat>` to the compressor and standalone WinForms smoke-test project files on the `release/win10-multifile-diagnostic` branch.
+- This asks the .NET Windows app-host to be published without the CET Shadow Stack compatibility marker, following Microsoft's documented .NET 9+ compatibility workaround. It is scoped to these built executables; it does not change Windows-wide exploit-protection settings.
+- This is a diagnostic compatibility build, not a permanent security-policy decision. It reduces CET Shadow Stack protection for these processes and should be retained in a production build only if required and accepted.
+- Rebuild and test both artifacts on the user's Windows 10 machine. If the smoke test displays its form, then test the compressor folder-deployment artifact. If the smoke test still fails, capture the console output and `%TEMP%\\CGVideoCompressor-WinFormsSmokeTest.log`.
+- Windows Forms execution on the target PC remains the deciding validation; a successful CI publish alone does not prove runtime compatibility.
