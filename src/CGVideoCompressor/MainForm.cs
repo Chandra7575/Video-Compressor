@@ -200,7 +200,7 @@ internal sealed class MainForm : Form
             Dock = DockStyle.Fill, Padding = new Padding(6), ColumnCount = 1, RowCount = 3,
             BackColor = UiTheme.Canvas
         };
-        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 104));
+        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 144));
         page.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
         page.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 

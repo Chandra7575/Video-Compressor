@@ -440,3 +440,7 @@ Static source review performed: project XML parsed; all C# files were checked fo
 - No FFmpeg arguments, quality formulas, file naming, checkpoint rules, or encoding defaults were intentionally changed.
 - The project CET compatibility override remains set on this diagnostic branch.
 - Build and Windows GUI validation are required after the layout rewrite, including window resizing, high-DPI scaling, enabled/disabled controls, dialog layout, and a short encode.
+
+### UI layout follow-up
+- Corrected the shared WinForms theme switch ordering so the more specific TableLayoutPanel and FlowLayoutPanel cases are checked before the base Panel type.
+- Increased the queue source-folder card's row height to preserve usable space for the path field, Browse button, and recursive-scan option at the default window size.
