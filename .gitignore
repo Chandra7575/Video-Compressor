@@ -1,14 +1,23 @@
-# Generated output folders and reports
+# Build output
+bin/
+obj/
+publish/
+
+# User settings and logs
+*.user
+*.suo
+*.log
+
+# FFmpeg binaries are not distributed with the application
+ffmpeg.exe
+ffprobe.exe
+/tools/
+
+# Generated output folders
 Compressed/
 **/Compressed/
 
-# Incomplete / temporary encodes
-*.partial.mp4
-*.tmp
-
-# Local diagnostic logs
-*.log
-
-# FFmpeg binaries are installed separately and are not redistributed here
-ffmpeg.exe
-ffprobe.exe
+# Runtime resume state
+**/.cgvc-batch-checkpoint.json
+**/.cgvc-batch-checkpoint.json.tmp
+**/.cgvc-batch-checkpoint.json.corrupt-*
