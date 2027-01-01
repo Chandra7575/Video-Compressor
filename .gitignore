@@ -1,0 +1,14 @@
+# Generated output folders and reports
+Compressed/
+**/Compressed/
+
+# Incomplete / temporary encodes
+*.partial.mp4
+*.tmp
+
+# Local diagnostic logs
+*.log
+
+# FFmpeg binaries are installed separately and are not redistributed here
+ffmpeg.exe
+ffprobe.exe
