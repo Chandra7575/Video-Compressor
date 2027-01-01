@@ -444,3 +444,4 @@ Static source review performed: project XML parsed; all C# files were checked fo
 ### UI layout follow-up
 - Corrected the shared WinForms theme switch ordering so the more specific TableLayoutPanel and FlowLayoutPanel cases are checked before the base Panel type.
 - Increased the queue source-folder card's row height to preserve usable space for the path field, Browse button, and recursive-scan option at the default window size.
+- Applied the shared theme to both the Auto-Tune configuration dialog and its results dialog.

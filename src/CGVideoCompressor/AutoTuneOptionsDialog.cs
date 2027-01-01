@@ -229,6 +229,7 @@ internal sealed class AutoTuneResultsDialog : Form
         root.Controls.Add(note, 0, 2);
         root.Controls.Add(buttons, 0, 3);
         Controls.Add(root);
+        UiTheme.Apply(this);
         AcceptButton = apply.Enabled ? apply : close;
         CancelButton = close;
     }
