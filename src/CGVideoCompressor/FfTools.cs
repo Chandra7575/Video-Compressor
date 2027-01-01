@@ -990,10 +990,10 @@ internal static class FfTools
                 // Leave 2.5 dB of extra headroom before AAC encoding because lossy
                 // encoding can create true-peak regrowth. FFmpeg's alimiter accepts
                 // linear sample limits; 192 kHz oversampling improves inter-sample peak capture.
-                double preEncodeCeilingDb = Math.Max(-24d, Math.Clamp(options.TruePeakTargetDbtp, -9d, 0d) - 2.5d);
-                double ceiling = Math.Pow(10d, preEncodeCeilingDb / 20d);
+                double gainPreEncodeCeilingDb = Math.Max(-24d, Math.Clamp(options.TruePeakTargetDbtp, -9d, 0d) - 2.5d);
+                double gainCeiling = Math.Pow(10d, gainPreEncodeCeilingDb / 20d);
                 chain.Add("aresample=192000");
-                chain.Add($"alimiter=limit={ceiling.ToString("0.######", CultureInfo.InvariantCulture)}:attack=5:release=50:level=false:latency=true");
+                chain.Add($"alimiter=limit={gainCeiling.ToString("0.######", CultureInfo.InvariantCulture)}:attack=5:release=50:level=false:latency=true");
                 chain.Add($"aresample={originalSampleRate}");
             }
             return string.Join(",", chain);
