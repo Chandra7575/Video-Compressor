@@ -2,17 +2,17 @@ namespace CGVideoCompressor;
 
 internal sealed class PerFileSettingsDialog : Form
 {
-    private readonly ComboBox _encoder = MakeCombo("CPU x265", "NVIDIA NVENC");
-    private readonly ComboBox _resolution = MakeCombo("Original", "720p");
-    private readonly ComboBox _fpsMode = MakeCombo(FrameRateModes.Auto, FrameRateModes.KeepSource, FrameRateModes.Force2997);
+    private readonly RadioChoiceGroup _encoder = new("CPU x265", "NVIDIA NVENC");
+    private readonly RadioChoiceGroup _resolution = new("Original", "720p");
+    private readonly RadioChoiceGroup _fpsMode = new(FrameRateModes.Auto, FrameRateModes.KeepSource, FrameRateModes.Force2997);
     private readonly NumericUpDown _crf = MakeNumber(15, 40);
     private readonly NumericUpDown _nvencCq = MakeNumber(15, 35);
     private readonly ComboBox _x265Preset = MakeCombo("ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow");
-    private readonly ComboBox _x265ContentProfile = MakeCombo(X265ContentProfiles.Standard, X265ContentProfiles.CgLineArt, X265ContentProfiles.DarkScenes);
+    private readonly RadioChoiceGroup _x265ContentProfile = new(X265ContentProfiles.Standard, X265ContentProfiles.CgLineArt, X265ContentProfiles.DarkScenes);
     private readonly ComboBox _nvencPreset = MakeCombo("p1", "p2", "p3", "p4", "p5", "p6", "p7");
     private readonly NumericUpDown _gop = MakeNumber(1, 10);
     private readonly CheckBox _fastStart = new() { Text = "MP4 Fast Start", AutoSize = true };
-    private readonly ComboBox _audioMode = MakeCombo("Keep original", "Gain (%)", "EBU R128");
+    private readonly RadioChoiceGroup _audioMode = new("Keep original", "Gain (%)", "EBU R128");
     private readonly NumericUpDown _audioGain = MakeNumber(0, 200);
     private readonly CheckBox _peakLimiter = new() { Text = "Peak limiter when boosting", AutoSize = true };
     private readonly NumericUpDown _loudnessTarget = MakeDecimalNumber(-24m, -10m, 1, 0.5m);
@@ -35,19 +35,19 @@ internal sealed class PerFileSettingsDialog : Form
         ClientSize = new Size(850, 650);
         Font = new Font("Segoe UI", 9f);
 
-        Select(_encoder, initial.Encoder);
-        Select(_resolution, initial.Resolution);
-        Select(_fpsMode, FrameRateModes.Normalize(initial.FrameRateMode));
+        SelectChoice(_encoder, initial.Encoder);
+        SelectChoice(_resolution, initial.Resolution);
+        SelectChoice(_fpsMode, FrameRateModes.Normalize(initial.FrameRateMode));
         _toolTip.SetToolTip(_fpsMode, "Keep source FPS preserves the source frame timestamps/cadence, including VFR timing. Auto changes sources above 30 FPS to 29.97. 29.97 FPS always forces 30000/1001 CFR.");
         _crf.Value = Math.Clamp(initial.Crf, (int)_crf.Minimum, (int)_crf.Maximum);
         _nvencCq.Value = Math.Clamp(initial.NvencCq, (int)_nvencCq.Minimum, (int)_nvencCq.Maximum);
         Select(_x265Preset, initial.X265Preset);
-        Select(_x265ContentProfile, X265ContentProfiles.Normalize(initial.X265ContentProfile));
+        SelectChoice(_x265ContentProfile, X265ContentProfiles.Normalize(initial.X265ContentProfile));
         _toolTip.SetToolTip(_x265ContentProfile, "CG / line art uses x265 AQ mode 4 (edge-aware). Dark scenes / 8-bit sources use AQ mode 3 (dark-scene bias). Standard keeps x265 defaults. Use the comparison preview to judge your own source clips. Ignored by NVIDIA NVENC.");
         Select(_nvencPreset, initial.NvencPreset);
         _gop.Value = Math.Clamp(initial.GopSeconds, (int)_gop.Minimum, (int)_gop.Maximum);
         _fastStart.Checked = initial.FastStart;
-        Select(_audioMode, initial.AudioMode);
+        SelectChoice(_audioMode, initial.AudioMode);
         _audioGain.Value = Math.Clamp(initial.AudioGainPercent, (int)_audioGain.Minimum, (int)_audioGain.Maximum);
         _peakLimiter.Checked = initial.PeakLimiterEnabled;
         _loudnessTarget.Value = Math.Clamp((decimal)initial.LoudnessTargetLufs, _loudnessTarget.Minimum, _loudnessTarget.Maximum);
@@ -257,5 +257,11 @@ internal sealed class PerFileSettingsDialog : Form
     {
         int index = combo.Items.IndexOf(value);
         combo.SelectedIndex = index >= 0 ? index : 0;
+    }
+
+    private static void SelectChoice(RadioChoiceGroup choices, string value)
+    {
+        int index = choices.IndexOf(value);
+        choices.SelectedIndex = index >= 0 ? index : 0;
     }
 }
