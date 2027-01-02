@@ -523,17 +523,20 @@ internal sealed class MainForm : Form
 
     private static Control Labeled(string title, Control control)
     {
-        bool radioChoices = control is RadioChoiceGroup;
+        bool choiceButtons = control is RadioChoiceGroup;
         var panel = new FlowLayoutPanel
         {
-            AutoSize = false, Width = 228, Height = radioChoices ? 92 : 66, WrapContents = false,
+            AutoSize = false, Width = 228, Height = choiceButtons ? 100 : 66, WrapContents = false,
             FlowDirection = FlowDirection.TopDown, Margin = new Padding(6, 5, 10, 5),
             Padding = Padding.Empty, BackColor = Color.White
         };
         panel.Controls.Add(new Label { Text = title, AutoSize = true, ForeColor = UiTheme.Muted, Margin = new Padding(0, 0, 0, 5) });
         control.Margin = Padding.Empty;
         if (control is RadioChoiceGroup choices)
+        {
             choices.Width = 218;
+            choices.Height = 66;
+        }
         panel.Controls.Add(control);
         return panel;
     }
