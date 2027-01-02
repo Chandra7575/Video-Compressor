@@ -9,7 +9,8 @@ internal static class SettingHelp
     internal static IReadOnlyDictionary<string, string> EncoderOptions { get; } = new Dictionary<string, string>
     {
         ["CPU x265"] = "Software HEVC encoding on the CPU. Usually slower than NVENC, but offers strong compression efficiency and detailed preset/CRF control. Choose this when encoding time is less important than file size.",
-        ["NVIDIA NVENC"] = "Hardware HEVC encoding on a supported NVIDIA GPU. Usually much faster and reduces CPU load. Uses separate CQ and preset controls; results vary by GPU generation."
+        ["NVIDIA NVENC"] = "Hardware HEVC encoding on a supported NVIDIA GPU. Usually much faster and reduces CPU load. Uses separate CQ and preset controls; results vary by GPU generation.",
+        ["CPU SVT-AV1"] = "Software AV1 encoding on the CPU through FFmpeg libsvtav1. It may produce smaller files at comparable measured quality, but it is CPU-intensive and slower. Uses its own CRF 0–63 and preset 0–11 scales; neither is directly equivalent to x265 or NVENC."
     };
 
     internal static IReadOnlyDictionary<string, string> ResolutionOptions { get; } = new Dictionary<string, string>
@@ -50,6 +51,8 @@ internal static class SettingHelp
     internal const string Recursive = "Include videos in all nested subfolders under the selected source folder.";
     internal const string OutputFolderName = "Name of the output folder created inside the source folder. Compressed files and batch reports are written there.";
     internal const string Crf = "x265 Constant Rate Factor. Lower values target higher visual quality and usually create larger files; higher values target lower quality and usually create smaller files. The best value depends on the source.";
+    internal const string SvtAv1Crf = "SVT-AV1 Constant Rate Factor (CRF), 0–63. Lower values target higher quality and usually larger files; higher values target lower quality and usually smaller files. This scale is not numerically equivalent to x265 CRF or NVENC CQ.";
+    internal const string SvtAv1Preset = "SVT-AV1 speed/efficiency preset, 0–11 for normal VOD encoding. Lower presets use more analysis and are slower but may compress more efficiently; higher presets are faster. Preset 8 is a practical starting point, while presets 4–6 are slower quality-oriented choices.";
     internal const string NvencCq = "NVENC Constant Quality value. Lower values target higher quality and usually larger files; higher values target lower quality and usually smaller files. It is not numerically equivalent to x265 CRF.";
     internal const string X265Preset = "x265 preset guide (fastest to slowest): ultrafast = minimum encoding time; superfast = very fast; veryfast = fast; faster = faster than balanced; fast = slightly faster than balanced; medium = balanced default; slow = slower with more compression analysis; slower = further compression analysis; veryslow = maximum analysis and the longest encode time. Presets change speed/compression efficiency, not the CRF quality target.";
     internal const string NvencPreset = "NVENC preset guide: p1 = fastest throughput; p2 = very fast; p3 = fast; p4 = balanced; p5 = slower with more analysis; p6 = further compression analysis; p7 = slowest and most thorough. Higher presets trade encoding speed for compression efficiency. Available behavior can vary by GPU generation and driver.";
@@ -66,5 +69,6 @@ internal static class SettingHelp
     internal const string ResetCheckpoint = "Delete the resume manifest only. Existing MP4 outputs are not deleted or overwritten.";
     internal const string Compare = "Create a short synchronized side-by-side MP4: original on the left and encoded preview on the right. Uses the selected video's Global or Custom profile and does not change batch outputs.";
     internal const string Benchmark = "Test several CPU x265 CRF values on samples from the selected video. VMAF/SSIM checks the worst sample against your threshold. The recommendation is the smallest estimated output among candidates that pass. It changes settings only when you apply it.";
+    internal const string EncoderComparison = "Compare x265, NVENC and SVT-AV1 on identical sample windows. Each encoder has its own quality range. The report shows measured VMAF/SSIM, estimated full-file size, and sample encoding speed; it recommends the smallest candidate that meets the quality threshold.";
     internal const string AutoTuneSampleCount = "More samples examine more parts of the video and make the recommendation more representative, but increase benchmark time.";
 }

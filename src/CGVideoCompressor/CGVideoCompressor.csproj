@@ -9,7 +9,7 @@
     <AssemblyName>CGVideoCompressor</AssemblyName>
     <RootNamespace>CGVideoCompressor</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>12.0.0-preview.15</Version>
+    <Version>12.0.0-preview.16</Version>
     <Company>CG Video Compressor</Company>
     <Product>CG Video Compressor</Product>
     <Description>Windows GUI batch video compressor powered by FFmpeg.</Description>

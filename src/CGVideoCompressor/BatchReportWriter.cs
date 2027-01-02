@@ -20,7 +20,7 @@ internal static class BatchReportWriter
 
         var lines = new List<string>
         {
-            "Batch Started,Source File,Output File,Result,Details,Profile,Resumed,Discard If Not Smaller Enabled,Source Size Bytes,Output Size Bytes,Discarded Candidate Size Bytes,Bytes Saved,Size Reduction Percent,Predicted Size Bytes,Estimate Error Bytes,Estimate Error Percent,Estimate Low Bytes,Estimate High Bytes,Estimate Sample Count,Estimate Method,Source Duration Seconds,Output Duration Seconds,Source Average Bitrate bps,Output Average Bitrate bps,Source Codec,Output Codec,Source Resolution,Output Resolution,Source FPS,Output FPS,Audio Tracks,Requested Encoder,Actual Encoder,Resolution Mode,FPS Mode,x265 CRF,NVENC CQ,x265 Preset,x265 Content Profile,NVENC Preset,GOP Seconds,Fast Start,Audio Mode,Audio Gain Percent,Peak Limiter,Loudness Target LUFS,True Peak Target dBTP,AAC Bitrate kbps,Quality Metric,Quality Score,Quality Status,Processing Seconds,Encoding Seconds,Quality Assessment Seconds"
+            "Batch Started,Source File,Output File,Result,Details,Profile,Resumed,Discard If Not Smaller Enabled,Source Size Bytes,Output Size Bytes,Discarded Candidate Size Bytes,Bytes Saved,Size Reduction Percent,Predicted Size Bytes,Estimate Error Bytes,Estimate Error Percent,Estimate Low Bytes,Estimate High Bytes,Estimate Sample Count,Estimate Method,Source Duration Seconds,Output Duration Seconds,Source Average Bitrate bps,Output Average Bitrate bps,Source Codec,Output Codec,Source Resolution,Output Resolution,Source FPS,Output FPS,Audio Tracks,Requested Encoder,Actual Encoder,Resolution Mode,FPS Mode,x265 CRF,NVENC CQ,SVT-AV1 CRF,SVT-AV1 Preset,x265 Preset,x265 Content Profile,NVENC Preset,GOP Seconds,Fast Start,Audio Mode,Audio Gain Percent,Peak Limiter,Loudness Target LUFS,True Peak Target dBTP,AAC Bitrate kbps,Quality Metric,Quality Score,Quality Status,Processing Seconds,Encoding Seconds,Quality Assessment Seconds"
         };
 
         foreach (VideoItem item in items)
@@ -71,7 +71,7 @@ internal static class BatchReportWriter
                 Csv(Resolution(item.OutputWidth, item.OutputHeight)), Number(item.FrameRate), Number(item.OutputFrameRate),
                 Number(item.AudioStreamCount), Csv(options.Encoder), Csv(string.IsNullOrWhiteSpace(item.ActualEncoder) ? options.Encoder : item.ActualEncoder),
                 Csv(options.Resolution), Csv(options.FrameRateMode), Number(options.Crf), Number(options.NvencCq),
-                Csv(options.X265Preset), Csv(X265ContentProfiles.ReportValue(options.X265ContentProfile,
+                Number(options.SvtAv1Crf), Number(options.SvtAv1Preset), Csv(options.X265Preset), Csv(X265ContentProfiles.ReportValue(options.X265ContentProfile,
                     string.IsNullOrWhiteSpace(item.ActualEncoder) ? options.Encoder : item.ActualEncoder)),
                 Csv(options.NvencPreset), Number(options.GopSeconds),
                 options.FastStart ? "true" : "false", Csv(options.AudioMode), Number(options.AudioGainPercent),

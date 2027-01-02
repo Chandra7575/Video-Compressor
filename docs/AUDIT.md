@@ -1,5 +1,7 @@
 # v12.0 C# milestone audit
 
+> Updated for Preview 16: optional CPU SVT-AV1, per-file/global AV1 settings and cross-encoder comparison are implemented on `feature/av1-encoder-benchmark`. Windows CI verification and real-world AV1 runtime testing are tracked separately below.
+
 ## Scope
 
 Native C# WinForms compressor through Preview 13: folder selection, MP4/TS queue, metadata analyzer, CPU/GPU encoding, estimates, quality assessment, resumable batches, per-file compression profiles, audio gain, peak limiting, EBU R128 loudness normalization, and synchronized before/after comparison preview.
@@ -492,3 +494,27 @@ Static source review performed: project XML parsed; all C# files were checked fo
 - Changed Auto-Tune result, FFmpeg manager action/progress, and comparison-preview action rows to size to their contents.
 - Full findings and a per-screen manual test checklist are in docs/UI_LAYOUT_AUDIT.md.
 - Windows CI passed for the layout code. It confirms compile/publish, not actual pixel-level rendering on the user's Windows PC. Manual checks remain required at display scaling levels 100%, 125%, and 150%, and after resizing.
+
+## Preview 16 — SVT-AV1 and cross-encoder comparison
+
+### Implemented source changes
+- Added `CPU SVT-AV1` as an optional encoder using FFmpeg `libsvtav1`; CPU x265 remains the default and NVIDIA NVENC remains available.
+- Added dedicated SVT-AV1 CRF (0–63) and VOD preset (0–11) values to global settings, per-file settings and serialized `EncodeOptions`.
+- Added capability detection at startup and before batch encoding. If the requested AV1 encoder is missing, the user must choose whether to fall back to CPU x265.
+- Added an independent encoder-comparison workflow. It prepares shared FFV1 reference samples and measures selected encoder/quality candidates with the same VMAF or SSIM metric. Each encoder keeps its own parameter scale.
+- Results include minimum and average sample score, estimated file size, sample encoding time and realtime speed. Only candidates meeting the minimum-sample threshold qualify for the size-first recommendation.
+- Added a CSV comparison report and optional Apply action for global or selected per-file settings.
+- Added AV1 encoder details to estimate and batch CSV reports.
+
+### Compatibility and safeguards
+- HEVC output continues to use the `hvc1` MP4 codec tag. AV1 output does not force the HEVC tag; the MP4 muxer selects the AV1 `av01` tag.
+- x265 Auto-Tune remains a separate workflow.
+- SVT-AV1 batch encoding is CPU-only. NVENC fallback behavior remains limited to the pre-existing NVENC path; SVT-AV1 runtime encode errors are reported instead of silently switching encoders.
+- New SVT-only settings are excluded from x265/NVENC resume fingerprints so prior HEVC checkpoints remain reusable.
+- AV1 is opt-in. No existing quality defaults or HEVC settings were changed.
+
+### Validation still required
+- Windows Actions compile/publish status must be checked for this exact branch commit.
+- Runtime testing requires an installed FFmpeg build that reports `libsvtav1` in `-encoders`.
+- Compare representative CG, line-art, dark-scene and motion-heavy samples. A short benchmark is only a planning estimate; final full-file quality and size can differ.
+- Confirm playback of AV1-in-MP4 in the user's target players before switching any routine workflow to AV1.

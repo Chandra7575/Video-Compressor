@@ -1,6 +1,6 @@
 # WinForms UI Layout Audit
 
-**Branch:** `release/ui-ux-overhaul`  
+**Base branch:** `release/ui-ux-overhaul`  
 **Scope:** Main workspace, settings tabs, per-file editor, Auto-Tune dialogs, FFmpeg manager, comparison preview, shared button theme, and radio-choice control.
 
 ## Audit result
@@ -88,3 +88,11 @@ The CI workflow verifies compilation and self-contained publishing. It does **no
 - **Source review:** completed for the listed forms and shared controls.
 - **Windows CI:** passed for the layout correction code. The compressor and WinForms smoke-test artifacts were published.
 - **Live visual verification on the user's PC:** pending. A screenshot or user test is still needed to confirm physical pixel alignment at the local Windows scaling and theme settings.
+
+
+## Preview 16 additions
+
+- Queue toolbar now includes **Compare encoders...** alongside the existing x265 Auto-Tune and side-by-side preview actions. The toolbar already scrolls horizontally when its controls exceed the available width.
+- Video settings now include separate SVT-AV1 CRF and preset fields. Only controls for the currently selected encoder should be enabled.
+- Per-file Video settings include the same AV1 fields inside the existing scrollable tab content.
+- Manual checks: verify the third encoder radio option is visible; AV1 CRF/preset fields enable only for CPU SVT-AV1; the comparison button does not overlap neighboring toolbar buttons; comparison range and results dialogs fit at 100%, 125% and 150% DPI.

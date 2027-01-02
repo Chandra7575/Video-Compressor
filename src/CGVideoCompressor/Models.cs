@@ -81,8 +81,18 @@ internal sealed class VideoItem : INotifyPropertyChanged
             return;
         }
 
-        string encoder = options.Encoder == "NVIDIA NVENC" ? "NVENC" : "x265";
-        string quality = options.Encoder == "NVIDIA NVENC" ? $"CQ {options.NvencCq}" : $"CRF {options.Crf}";
+        string encoder = options.Encoder switch
+        {
+            "NVIDIA NVENC" => "NVENC",
+            "CPU SVT-AV1" => "SVT-AV1",
+            _ => "x265"
+        };
+        string quality = options.Encoder switch
+        {
+            "NVIDIA NVENC" => $"CQ {options.NvencCq}",
+            "CPU SVT-AV1" => $"AV1 CRF {options.SvtAv1Crf}",
+            _ => $"CRF {options.Crf}"
+        };
         string audio = options.AudioMode switch
         {
             "Gain (%)" when options.AudioGainPercent != 100 => $"Audio {options.AudioGainPercent}%",
@@ -93,7 +103,9 @@ internal sealed class VideoItem : INotifyPropertyChanged
         string contentProfile = selectedContentProfile != X265ContentProfiles.Standard
             ? encoder == "NVENC"
                 ? $" · x265 fallback: {selectedContentProfile}"
-                : $" · {selectedContentProfile}"
+                : encoder == "x265"
+                    ? $" · {selectedContentProfile}"
+                    : ""
             : "";
         ProfileLabel = $"Custom · {encoder} · {options.Resolution} · {quality}{contentProfile} · {audio}";
     }
@@ -253,9 +265,16 @@ internal static class X265ContentProfiles
     }
 
     public static string ReportValue(string? value, string? encoder) =>
-        encoder?.Equals("NVIDIA NVENC", StringComparison.OrdinalIgnoreCase) == true
-            ? "Not applicable (NVENC)"
-            : Normalize(value);
+        encoder?.Equals("CPU x265", StringComparison.OrdinalIgnoreCase) == true
+            ? Normalize(value)
+            : "Not applicable";
+}
+
+internal static class EncoderModes
+{
+    public const string X265 = "CPU x265";
+    public const string Nvenc = "NVIDIA NVENC";
+    public const string SvtAv1 = "CPU SVT-AV1";
 }
 
 internal sealed class AppSettings
@@ -273,6 +292,8 @@ internal sealed class AppSettings
     }
     public int Crf { get; set; } = 27;
     public int NvencCq { get; set; } = 24;
+    public int SvtAv1Crf { get; set; } = 30;
+    public int SvtAv1Preset { get; set; } = 8;
     public string X265Preset { get; set; } = "slow";
     public string X265ContentProfile { get; set; } = X265ContentProfiles.Standard;
     public string NvencPreset { get; set; } = "p6";
@@ -303,6 +324,8 @@ internal sealed class EncodeOptions
     }
     public required int Crf { get; init; }
     public required int NvencCq { get; init; }
+    public int SvtAv1Crf { get; init; } = 30;
+    public int SvtAv1Preset { get; init; } = 8;
     public required string X265Preset { get; init; }
     public string X265ContentProfile { get; init; } = X265ContentProfiles.Standard;
     public required string NvencPreset { get; init; }

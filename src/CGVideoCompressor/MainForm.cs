@@ -10,11 +10,13 @@ internal sealed class MainForm : Form
     private readonly TextBox _inputFolder = new() { Width = 520, ReadOnly = true };
     private readonly CheckBox _recursive = new() { Text = "Include subfolders", AutoSize = true };
     private readonly TextBox _outputFolderName = new() { Width = 230, Text = "Compressed" };
-    private readonly RadioChoiceGroup _encoder = new("CPU x265", "NVIDIA NVENC");
+    private readonly RadioChoiceGroup _encoder = new("CPU x265", "NVIDIA NVENC", "CPU SVT-AV1");
     private readonly RadioChoiceGroup _resolution = new("Original", "720p");
     private readonly RadioChoiceGroup _fpsMode = new(FrameRateModes.Auto, FrameRateModes.KeepSource, FrameRateModes.Force2997);
     private readonly NumericUpDown _crf = MakeNumber(15, 40, 27);
     private readonly NumericUpDown _nvencCq = MakeNumber(15, 35, 24);
+    private readonly NumericUpDown _svtAv1Crf = MakeNumber(0, 63, 30);
+    private readonly NumericUpDown _svtAv1Preset = MakeNumber(0, 11, 8);
     private readonly ComboBox _x265Preset = MakeCombo("ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow");
     private readonly RadioChoiceGroup _x265ContentProfile = new(X265ContentProfiles.Standard, X265ContentProfiles.CgLineArt, X265ContentProfiles.DarkScenes);
     private readonly ComboBox _nvencPreset = MakeCombo("p1", "p2", "p3", "p4", "p5", "p6", "p7");
@@ -62,7 +64,8 @@ internal sealed class MainForm : Form
     private readonly Button _browseButton = new() { Text = "Choose folder...", AutoSize = true };
     private readonly Button _scanButton = new() { Text = "Scan / Analyze", AutoSize = true };
     private readonly Button _estimateButton = new() { Text = "Estimate sizes", AutoSize = true, Enabled = false };
-    private readonly Button _benchmarkButton = new() { Text = "Benchmark / Auto-Tune...", AutoSize = true, Enabled = false };
+    private readonly Button _benchmarkButton = new() { Text = "x265 Auto-Tune...", AutoSize = true, Enabled = false };
+    private readonly Button _compareEncodersButton = new() { Text = "Compare encoders...", AutoSize = true, Enabled = false };
     private readonly Button _startButton = new() { Text = "Start compression", AutoSize = true };
     private readonly Button _cancelButton = new() { Text = "Cancel", AutoSize = true, Enabled = false };
     private readonly Button _openOutputButton = new() { Text = "Open output folder", AutoSize = true, Enabled = false };
@@ -78,7 +81,7 @@ internal sealed class MainForm : Form
 
     public MainForm()
     {
-        Text = "CG Video Compressor — HEVC Batch Workspace";
+        Text = "CG Video Compressor — Video Batch Workspace";
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(1080, 720);
         Size = new Size(1420, 900);
@@ -102,6 +105,9 @@ internal sealed class MainForm : Form
         _toolTip.SetToolTip(_outputFolderName, SettingHelp.OutputFolderName);
         _toolTip.SetToolTip(_crf, SettingHelp.Crf);
         _toolTip.SetToolTip(_nvencCq, SettingHelp.NvencCq);
+        _toolTip.SetToolTip(_svtAv1Crf, SettingHelp.SvtAv1Crf);
+        _toolTip.SetToolTip(_svtAv1Preset, SettingHelp.SvtAv1Preset);
+        _toolTip.SetToolTip(_compareEncodersButton, SettingHelp.EncoderComparison);
         _toolTip.SetToolTip(_x265Preset, SettingHelp.X265Preset);
         _toolTip.SetToolTip(_nvencPreset, SettingHelp.NvencPreset);
         _toolTip.SetToolTip(_gop, SettingHelp.Gop);
@@ -164,7 +170,7 @@ internal sealed class MainForm : Form
         }, 0, 0);
         brand.Controls.Add(new Label
         {
-            Text = "Batch HEVC encoding  ·  CPU x265 and NVIDIA NVENC",
+            Text = "Batch video encoding  ·  CPU x265, NVIDIA NVENC and SVT-AV1",
             Dock = DockStyle.Fill, Font = new Font("Segoe UI", 9f),
             ForeColor = Color.FromArgb(205, 216, 232), TextAlign = ContentAlignment.MiddleLeft
         }, 0, 1);
@@ -264,6 +270,7 @@ internal sealed class MainForm : Form
         queueToolbar.Controls.Add(_estimateButton);
         queueToolbar.Controls.Add(_perFileSettingsButton);
         queueToolbar.Controls.Add(_benchmarkButton);
+        queueToolbar.Controls.Add(_compareEncodersButton);
         queueToolbar.Controls.Add(_compareButton);
         page.Controls.Add(queueToolbar, 0, 1);
 
@@ -297,10 +304,12 @@ internal sealed class MainForm : Form
         qualityFlow.Controls.Add(Labeled("x265 content profile", _x265ContentProfile));
         qualityFlow.Controls.Add(Labeled("NVENC quality (CQ)", _nvencCq));
         qualityFlow.Controls.Add(Labeled("NVENC preset", _nvencPreset));
+        qualityFlow.Controls.Add(Labeled("SVT-AV1 quality (CRF)", _svtAv1Crf));
+        qualityFlow.Controls.Add(Labeled("SVT-AV1 preset (0–11)", _svtAv1Preset));
         qualityFlow.Controls.Add(_fastStart);
         var qualityCard = CreateCard(
             "ENCODER QUALITY",
-            "CPU x265 and NVIDIA NVENC expose separate quality controls. Controls not used by the selected encoder are disabled.",
+            "CPU x265, NVIDIA NVENC and CPU SVT-AV1 use separate quality scales. Controls not used by the selected encoder are disabled.",
             qualityFlow);
         return BuildTwoCardPage(videoCard, qualityCard);
     }
@@ -581,6 +590,7 @@ internal sealed class MainForm : Form
         _scanButton.Click += async (_, _) => await ScanFolderAsync();
         _estimateButton.Click += async (_, _) => await EstimateQueueAsync();
         _benchmarkButton.Click += async (_, _) => await BenchmarkSelectedAsync();
+        _compareEncodersButton.Click += async (_, _) => await CompareEncodersSelectedAsync();
         _startButton.Click += async (_, _) => await StartBatchAsync();
         _cancelButton.Click += (_, _) => _operationCts?.Cancel();
         _openOutputButton.Click += (_, _) => OpenOutputFolder();
@@ -599,6 +609,8 @@ internal sealed class MainForm : Form
         _fpsMode.SelectedIndexChanged += (_, _) => ClearEstimates();
         _crf.ValueChanged += (_, _) => ClearEstimates();
         _nvencCq.ValueChanged += (_, _) => ClearEstimates();
+        _svtAv1Crf.ValueChanged += (_, _) => { ClearEstimates(); SaveSettings(); };
+        _svtAv1Preset.ValueChanged += (_, _) => { ClearEstimates(); SaveSettings(); };
         _x265Preset.SelectedIndexChanged += (_, _) => ClearEstimates();
         _x265ContentProfile.SelectedIndexChanged += (_, _) => { ClearEstimates(); SaveSettings(); };
         _nvencPreset.SelectedIndexChanged += (_, _) => ClearEstimates();
@@ -646,10 +658,13 @@ internal sealed class MainForm : Form
             bool x265 = await FfTools.HasEncoderAsync(ffmpeg, "libx265", CancellationToken.None);
             bool x264 = await FfTools.HasEncoderAsync(ffmpeg, "libx264", CancellationToken.None);
             bool nvenc = await FfTools.HasEncoderAsync(ffmpeg, "hevc_nvenc", CancellationToken.None);
+            bool svtAv1 = await FfTools.HasEncoderAsync(ffmpeg, "libsvtav1", CancellationToken.None);
             bool ffv1 = await FfTools.HasEncoderAsync(ffmpeg, "ffv1", CancellationToken.None);
             HashSet<string> filters = await FfTools.GetAvailableFiltersAsync(ffmpeg, CancellationToken.None);
-            Log($"Capabilities: libx265={x265}, libx264={x264}, ffv1={ffv1}, hevc_nvenc={nvenc}, libvmaf={filters.Contains("libvmaf")}, ssim={filters.Contains("ssim")} (NVENC device initialization is checked at encode time).");
-            _statusLabel.Text = x265 ? (nvenc ? "FFmpeg ready · x265 + NVENC listed" : "FFmpeg ready · x265 available") : "FFmpeg found · libx265 missing";
+            Log($"Capabilities: libx265={x265}, libsvtav1={svtAv1}, libx264={x264}, ffv1={ffv1}, hevc_nvenc={nvenc}, libvmaf={filters.Contains("libvmaf")}, ssim={filters.Contains("ssim")} (NVENC device initialization is checked at encode time).");
+            _statusLabel.Text = x265
+                ? $"FFmpeg ready · x265{(nvenc ? " + NVENC" : "")}{(svtAv1 ? " + SVT-AV1" : "")}"
+                : "FFmpeg found · libx265 missing";
         }
         catch (Exception ex)
         {
@@ -686,10 +701,13 @@ internal sealed class MainForm : Form
             string firstLine = version.StandardOutput.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "FFmpeg ready";
             bool x265 = await FfTools.HasEncoderAsync(ffmpeg, "libx265", CancellationToken.None);
             bool nvenc = await FfTools.HasEncoderAsync(ffmpeg, "hevc_nvenc", CancellationToken.None);
+            bool svtAv1 = await FfTools.HasEncoderAsync(ffmpeg, "libsvtav1", CancellationToken.None);
             Log("Dependency manager: " + firstLine);
             Log("FFmpeg path: " + ffmpeg);
             Log("FFprobe path: " + ffprobe);
-            _statusLabel.Text = x265 ? (nvenc ? "FFmpeg ready · x265 + NVENC listed" : "FFmpeg ready · x265 available") : "FFmpeg found · libx265 missing";
+            _statusLabel.Text = x265
+                ? $"FFmpeg ready · x265{(nvenc ? " + NVENC" : "")}{(svtAv1 ? " + SVT-AV1" : "")}"
+                : "FFmpeg found · libx265 missing";
         }
         catch (Exception ex)
         {
@@ -1076,6 +1094,178 @@ internal sealed class MainForm : Form
         }
     }
 
+    private async Task CompareEncodersSelectedAsync()
+    {
+        if (_isBusy) return;
+        VideoItem? item = SelectedVideoItem();
+        if (item is null || !File.Exists(item.FullPath))
+        {
+            MessageBox.Show(this, "Select an existing video in the queue first.", "Encoder comparison", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
+        string? ffmpeg = FfTools.ResolveExecutable("ffmpeg");
+        string? ffprobe = FfTools.ResolveExecutable("ffprobe");
+        if (ffmpeg is null || ffprobe is null)
+        {
+            ShowFfmpegMissingMessage(ffmpeg is null ? "FFmpeg" : "FFprobe");
+            return;
+        }
+
+        EncodeOptions effectiveOptions = GetEffectiveOptions(item, GetOptions());
+        using var optionsDialog = new EncoderComparisonOptionsDialog(effectiveOptions);
+        if (optionsDialog.ShowDialog(this) != DialogResult.OK || optionsDialog.Configuration is null) return;
+
+        EncoderComparisonBenchmarkResult? benchmarkResult = null;
+        using CancellationTokenSource operationCts = new();
+        _operationCts = operationCts;
+        SetBusy(true, "Comparing video encoders...");
+        _fileProgress.Value = 0;
+        _batchProgress.Value = 0;
+        _fileProgressLabel.Text = "Encoder comparison: preparing samples";
+        _batchProgressLabel.Text = "Comparison: 0 / 1";
+        EncoderComparisonConfiguration configuration = optionsDialog.Configuration;
+        Log($"ENCODER COMPARISON START: {item.FileName}; x265={configuration.IncludeX265} CRF {configuration.X265StartCrf}–{configuration.X265EndCrf}; NVENC={configuration.IncludeNvenc} CQ {configuration.NvencStartCq}–{configuration.NvencEndCq}; SVT-AV1={configuration.IncludeSvtAv1} CRF {configuration.SvtAv1StartCrf}–{configuration.SvtAv1EndCrf}; metric={configuration.MetricMode}; samples={configuration.SampleCount}.");
+
+        try
+        {
+            MediaInfo media = await FfTools.ProbeAsync(ffprobe, item.FullPath, operationCts.Token);
+            if (media.DurationSeconds <= 0 || media.Width <= 0 || media.Height <= 0)
+                throw new InvalidDataException("The selected source does not have valid video dimensions and duration.");
+
+            var progress = new Progress<double>(percent =>
+            {
+                if (IsDisposed || Disposing) return;
+                _fileProgress.Value = Math.Clamp((int)Math.Round(percent), 0, 100);
+                _batchProgress.Value = _fileProgress.Value;
+                _fileProgressLabel.Text = $"Compare encoders: {item.FileName} — {_fileProgress.Value}%";
+                _batchProgressLabel.Text = "Comparison: 1 / 1";
+            });
+
+            benchmarkResult = await EncoderComparisonBenchmarkService.RunAsync(
+                ffmpeg, ffprobe, item.FullPath, media, effectiveOptions, configuration,
+                progress, Log, operationCts.Token);
+
+            string outputFolder = Path.Combine(_inputFolder.Text.Trim(), SanitizeFolderName(_outputFolderName.Text));
+            Directory.CreateDirectory(outputFolder);
+            string safeName = SanitizeFolderName(Path.GetFileNameWithoutExtension(item.FileName));
+            if (string.IsNullOrWhiteSpace(safeName)) safeName = "selected-video";
+            string reportPath = Path.Combine(outputFolder, $"EncoderComparison_{safeName}_{DateTime.Now:yyyyMMdd_HHmmss}.csv");
+            await WriteEncoderComparisonCsvAsync(reportPath, item, benchmarkResult, effectiveOptions);
+            _openOutputButton.Enabled = true;
+            Log("ENCODER COMPARISON REPORT: " + reportPath);
+            _fileProgress.Value = 100;
+            _batchProgress.Value = 100;
+            _statusLabel.Text = "Encoder comparison complete.";
+        }
+        catch (OperationCanceledException)
+        {
+            Log("ENCODER COMPARISON CANCELLED: " + item.FileName + ". No compression settings were changed.");
+            MessageBox.Show(this, "The encoder comparison was cancelled. No compression settings were changed.", "Comparison cancelled", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+        catch (Exception ex)
+        {
+            Log($"ENCODER COMPARISON FAILED: {item.FileName}: {ex.Message}");
+            MessageBox.Show(this, "The encoder comparison could not be completed:\n\n" + ex.Message, "Encoder comparison failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        finally
+        {
+            if (ReferenceEquals(_operationCts, operationCts)) _operationCts = null;
+            if (!IsDisposed && !Disposing)
+            {
+                SetBusy(false, benchmarkResult is null ? "Ready" : "Comparison complete.");
+                _fileProgressLabel.Text = "Current file: idle";
+                _batchProgressLabel.Text = benchmarkResult is null ? "Batch: 0 / 0" : "Comparison: 1 / 1";
+            }
+        }
+
+        if (benchmarkResult is null) return;
+        using var resultsDialog = new EncoderComparisonResultsDialog(benchmarkResult, item.FileName);
+        if (resultsDialog.ShowDialog(this) != DialogResult.OK || resultsDialog.SelectedCandidate is null)
+            return;
+
+        EncoderComparisonCandidateResult selectedCandidate = resultsDialog.SelectedCandidate;
+        try
+        {
+            EncodeOptions selectedOptions = EncoderComparisonBenchmarkService.WithCandidate(effectiveOptions, selectedCandidate);
+            if (item.CustomOptions is not null)
+            {
+                _profileStore ??= new PerFileProfileStore(_inputFolder.Text.Trim());
+                if (_profileStore.Count == 0) _profileStore.Load(Log);
+                _profileStore.Set(item.FullPath, selectedOptions);
+                item.SetCustomOptions(selectedOptions);
+                ClearEstimate(item, "Encoder comparison profile applied");
+                Log($"ENCODER COMPARISON APPLIED: {item.FileName} custom profile now uses {selectedCandidate.Encoder} {selectedCandidate.QualityLabel}; preset={selectedCandidate.Preset}.");
+            }
+            else
+            {
+                SelectChoice(_encoder, selectedCandidate.Encoder);
+                switch (selectedCandidate.Encoder)
+                {
+                    case "CPU x265":
+                        _crf.Value = Math.Clamp(selectedCandidate.QualityValue, (int)_crf.Minimum, (int)_crf.Maximum);
+                        break;
+                    case "NVIDIA NVENC":
+                        _nvencCq.Value = Math.Clamp(selectedCandidate.QualityValue, (int)_nvencCq.Minimum, (int)_nvencCq.Maximum);
+                        break;
+                    case "CPU SVT-AV1":
+                        _svtAv1Crf.Value = Math.Clamp(selectedCandidate.QualityValue, (int)_svtAv1Crf.Minimum, (int)_svtAv1Crf.Maximum);
+                        break;
+                }
+                UpdateQualityControlState();
+                SaveSettings();
+                ClearEstimates();
+                Log($"ENCODER COMPARISON APPLIED: Global settings now use {selectedCandidate.Encoder} {selectedCandidate.QualityLabel}; preset={selectedCandidate.Preset}.");
+            }
+            item.QualityAssessment = null;
+            item.QualityText = "—";
+            item.QualityStatus = "Not requested";
+            _grid.Refresh();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, "The measured candidate could not be applied: " + ex.Message, "Could not apply encoder candidate", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Log("ENCODER COMPARISON APPLY FAILED: " + ex.Message);
+        }
+    }
+
+    private static async Task WriteEncoderComparisonCsvAsync(
+        string path, VideoItem item, EncoderComparisonBenchmarkResult result, EncodeOptions options)
+    {
+        static string Q(string value) => "\"" + value.Replace("\"", "\"\"") + "\"";
+        var lines = new List<string>
+        {
+            "Source,Metric,Threshold,Encoder,Quality Setting,Encoder Preset,Resolution,FPS Mode,GOP Seconds,x265 Content Profile,Audio Mode,Audio Gain Percent,AAC Bitrate kbps,Sample Count,Minimum Score,Average Score,Meets Target,Estimated Video Bitrate bps,Estimated Total Bitrate bps,Estimated Total Size Bytes,Encoding Seconds,Realtime Speed,Failure Reason,Recommended"
+        };
+        EncoderComparisonCandidateResult? recommended = result.Recommendation;
+        foreach (EncoderComparisonCandidateResult candidate in result.Candidates)
+        {
+            string[] fields =
+            [
+                Q(item.FullPath), Q(candidate.Metric),
+                result.Threshold.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture),
+                Q(candidate.Encoder), Q(candidate.QualityLabel), Q(candidate.Preset),
+                Q(options.Resolution), Q(FrameRateModes.Normalize(options.FrameRateMode)),
+                options.GopSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                Q(X265ContentProfiles.ReportValue(options.X265ContentProfile, candidate.Encoder)),
+                Q(options.AudioMode), options.AudioGainPercent.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                options.AudioBitrateKbps.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                candidate.SampleCount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                candidate.IsValid ? candidate.MinimumScore.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture) : "",
+                candidate.IsValid ? candidate.AverageScore.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture) : "",
+                candidate.MeetsTarget ? "true" : "false",
+                candidate.EstimatedVideoBitrateBps.ToString("0", System.Globalization.CultureInfo.InvariantCulture),
+                candidate.EstimatedTotalBitrateBps.ToString("0", System.Globalization.CultureInfo.InvariantCulture),
+                candidate.EstimatedSizeBytes.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                candidate.EncodingSeconds.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture),
+                candidate.RealtimeSpeed.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture),
+                Q(candidate.FailureReason), ReferenceEquals(candidate, recommended) ? "true" : "false"
+            ];
+            lines.Add(string.Join(",", fields));
+        }
+        await File.WriteAllLinesAsync(path, lines, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+    }
+
     private static async Task WriteAutoTuneCsvAsync(string path, VideoItem item, AutoTuneBenchmarkResult result, EncodeOptions options)
     {
         static string Q(string value) => "\"" + value.Replace("\"", "\"\"") + "\"";
@@ -1278,7 +1468,7 @@ internal sealed class MainForm : Form
         static string Q(string value) => "\"" + value.Replace("\"", "\"\"") + "\"";
         var lines = new List<string>
         {
-            "File,Profile,Source Size Bytes,Duration Seconds,Encoder,Resolution,FPS Mode,CRF,CQ,x265 Preset,x265 Content Profile,NVENC Preset,GOP Seconds,Fast Start,Audio Mode,Audio Gain Percent,Peak Limiter,Loudness Target LUFS,True Peak Target dBTP,AAC Bitrate kbps,Predicted Total Bitrate bps,Predicted Size Bytes,Observed Sample-Span Low Bytes,Observed Sample-Span High Bytes,Sample Count,Estimate Method,Used AAC Fallback,Estimate Status"
+            "File,Profile,Source Size Bytes,Duration Seconds,Encoder,Resolution,FPS Mode,CRF,CQ,SVT-AV1 CRF,SVT-AV1 Preset,x265 Preset,x265 Content Profile,NVENC Preset,GOP Seconds,Fast Start,Audio Mode,Audio Gain Percent,Peak Limiter,Loudness Target LUFS,True Peak Target dBTP,AAC Bitrate kbps,Predicted Total Bitrate bps,Predicted Size Bytes,Observed Sample-Span Low Bytes,Observed Sample-Span High Bytes,Sample Count,Estimate Method,Used AAC Fallback,Estimate Status"
         };
         foreach (VideoItem item in _queue)
         {
@@ -1292,6 +1482,8 @@ internal sealed class MainForm : Form
                 Q(estimate.EncoderUsed), Q(options.Resolution), Q(options.FrameRateMode),
                 options.Crf.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 options.NvencCq.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                options.SvtAv1Crf.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                options.SvtAv1Preset.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 Q(options.X265Preset), Q(X265ContentProfiles.ReportValue(options.X265ContentProfile, estimate.EncoderUsed)), Q(options.NvencPreset),
                 options.GopSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 options.FastStart ? "true" : "false",
@@ -1360,7 +1552,9 @@ internal sealed class MainForm : Form
             if (boostChoice != DialogResult.Yes) return;
         }
         bool nvencRequested = _queue.Any(item => GetEffectiveOptions(item, globalOptions).Encoder == "NVIDIA NVENC");
+        bool svtAv1Requested = _queue.Any(item => GetEffectiveOptions(item, globalOptions).Encoder == "CPU SVT-AV1");
         bool nvencListed = true;
+        bool svtAv1Listed = true;
         if (nvencRequested)
         {
             nvencListed = await FfTools.HasEncoderAsync(ffmpeg, "hevc_nvenc", CancellationToken.None);
@@ -1371,6 +1565,18 @@ internal sealed class MainForm : Form
                     "NVENC unavailable", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
                 if (choice != DialogResult.Yes) return;
                 Log("NVENC encoder is not listed; all items whose effective profile requests NVENC will use CPU x265 for this batch.");
+            }
+        }
+        if (svtAv1Requested)
+        {
+            svtAv1Listed = await FfTools.HasEncoderAsync(ffmpeg, "libsvtav1", CancellationToken.None);
+            if (!svtAv1Listed)
+            {
+                DialogResult choice = MessageBox.Show(this,
+                    "At least one video profile requests CPU SVT-AV1, but this FFmpeg build does not list libsvtav1. Continue and use CPU x265 for those files?",
+                    "SVT-AV1 unavailable", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+                if (choice != DialogResult.Yes) return;
+                Log("SVT-AV1 encoder is not listed; files requesting AV1 will use CPU x265 for this batch.");
             }
         }
 
@@ -1596,11 +1802,15 @@ internal sealed class MainForm : Form
                         if (!IsDisposed && !Disposing) _fileProgress.Value = Math.Clamp((int)Math.Round(percent), 0, 100);
                     });
 
-                    bool requestedNvenc = options.Encoder == "NVIDIA NVENC";
                     bool encoded = false;
                     string actualEncoder = options.Encoder;
                     Exception? finalError = null;
-                    string[] encoderAttempts = requestedNvenc && nvencListed ? ["NVIDIA NVENC", "CPU x265"] : ["CPU x265"];
+                    string[] encoderAttempts = options.Encoder switch
+                    {
+                        "NVIDIA NVENC" when nvencListed => ["NVIDIA NVENC", "CPU x265"],
+                        "CPU SVT-AV1" when svtAv1Listed => ["CPU SVT-AV1"],
+                        _ => ["CPU x265"]
+                    };
                     encodeWatch = Stopwatch.StartNew();
                     foreach (string encoder in encoderAttempts)
                     {
@@ -1616,7 +1826,12 @@ internal sealed class MainForm : Form
                             TryDelete(tempPath);
                             try
                             {
-                                item.Status = encoder == "NVIDIA NVENC" ? "Encoding (NVENC)" : "Encoding (x265)";
+                                item.Status = encoder switch
+                                {
+                                    "NVIDIA NVENC" => "Encoding (NVENC)",
+                                    "CPU SVT-AV1" => "Encoding (AV1)",
+                                    _ => "Encoding (x265)"
+                                };
                                 Log($"ENCODE: {item.FileName} — profile={(item.CustomOptions is null ? "Global" : "Custom")}, {encoder}, resolution={effectiveOptions.Resolution}, fps={effectiveOptions.FrameRateMode}, audio={DescribeAudioOptions(effectiveOptions)} ({(audioCopy ? "stream copy" : media.AudioStreamCount > 0 ? "AAC processing/encode" : "no audio")})");
                                 await FfTools.EncodeAsync(ffmpeg, item.FullPath, tempPath, media, effectiveOptions, audioCopy,
                                     progress, appendDiagnostic, operationCts.Token);
@@ -2065,6 +2280,8 @@ internal sealed class MainForm : Form
         FrameRateMode = source.FrameRateMode,
         Crf = source.Crf,
         NvencCq = source.NvencCq,
+        SvtAv1Crf = source.SvtAv1Crf,
+        SvtAv1Preset = source.SvtAv1Preset,
         X265Preset = source.X265Preset,
         X265ContentProfile = source.X265ContentProfile,
         NvencPreset = source.NvencPreset,
@@ -2085,6 +2302,8 @@ internal sealed class MainForm : Form
         FrameRateMode = _fpsMode.SelectedItem?.ToString() ?? FrameRateModes.Auto,
         Crf = (int)_crf.Value,
         NvencCq = (int)_nvencCq.Value,
+        SvtAv1Crf = (int)_svtAv1Crf.Value,
+        SvtAv1Preset = (int)_svtAv1Preset.Value,
         X265Preset = _x265Preset.SelectedItem?.ToString() ?? "slow",
         X265ContentProfile = X265ContentProfiles.Normalize(_x265ContentProfile.SelectedItem?.ToString()),
         NvencPreset = _nvencPreset.SelectedItem?.ToString() ?? "p6",
@@ -2209,9 +2428,12 @@ internal sealed class MainForm : Form
         if (_benchmarkButton is not null)
             _benchmarkButton.Enabled = !_isBusy && selected is not null && selected.Width > 0 && selected.Height > 0
                 && selected.DurationSeconds > 0 && File.Exists(selected.FullPath);
+        bool hasUsableSelection = selected is not null && selected.Width > 0 && selected.Height > 0
+            && selected.DurationSeconds > 0 && File.Exists(selected.FullPath);
         if (_compareButton is not null)
-            _compareButton.Enabled = !_isBusy && selected is not null && selected.Width > 0 && selected.Height > 0
-                && selected.DurationSeconds > 0 && File.Exists(selected.FullPath);
+            _compareButton.Enabled = !_isBusy && hasUsableSelection;
+        if (_compareEncodersButton is not null)
+            _compareEncodersButton.Enabled = !_isBusy && hasUsableSelection;
     }
 
     private void EditSelectedProfile()
@@ -2264,12 +2486,17 @@ internal sealed class MainForm : Form
 
     private void UpdateQualityControlState()
     {
-        bool cpu = _encoder.SelectedItem?.ToString() != "NVIDIA NVENC";
-        _crf.Enabled = cpu;
-        _x265Preset.Enabled = cpu;
-        _x265ContentProfile.Enabled = cpu;
-        _nvencCq.Enabled = !cpu;
-        _nvencPreset.Enabled = !cpu;
+        string encoder = _encoder.SelectedItem?.ToString() ?? "CPU x265";
+        bool x265 = encoder == "CPU x265";
+        bool nvenc = encoder == "NVIDIA NVENC";
+        bool svtAv1 = encoder == "CPU SVT-AV1";
+        _crf.Enabled = x265 && !_isBusy;
+        _x265Preset.Enabled = x265 && !_isBusy;
+        _x265ContentProfile.Enabled = x265 && !_isBusy;
+        _nvencCq.Enabled = nvenc && !_isBusy;
+        _nvencPreset.Enabled = nvenc && !_isBusy;
+        _svtAv1Crf.Enabled = svtAv1 && !_isBusy;
+        _svtAv1Preset.Enabled = svtAv1 && !_isBusy;
     }
 
     private void UpdateAudioControlState()
@@ -2314,6 +2541,7 @@ internal sealed class MainForm : Form
         _scanButton.Enabled = !busy;
         _estimateButton.Enabled = !busy && _queue.Count > 0;
         _benchmarkButton.Enabled = !busy && SelectedVideoItem() is not null && SelectedVideoItem()!.Width > 0 && SelectedVideoItem()!.DurationSeconds > 0;
+        _compareEncodersButton.Enabled = !busy && SelectedVideoItem() is not null && SelectedVideoItem()!.Width > 0 && SelectedVideoItem()!.DurationSeconds > 0;
         _startButton.Enabled = !busy;
         _cancelButton.Enabled = busy;
         _manageFfmpegButton.Enabled = !busy;
@@ -2322,11 +2550,7 @@ internal sealed class MainForm : Form
         _resolution.Enabled = !busy;
         _fpsMode.Enabled = !busy;
         _outputFolderName.Enabled = !busy;
-        _crf.Enabled = !busy && _encoder.SelectedItem?.ToString() != "NVIDIA NVENC";
-        _x265Preset.Enabled = !busy && _encoder.SelectedItem?.ToString() != "NVIDIA NVENC";
-        _x265ContentProfile.Enabled = !busy && _encoder.SelectedItem?.ToString() != "NVIDIA NVENC";
-        _nvencCq.Enabled = !busy && _encoder.SelectedItem?.ToString() == "NVIDIA NVENC";
-        _nvencPreset.Enabled = !busy && _encoder.SelectedItem?.ToString() == "NVIDIA NVENC";
+        UpdateQualityControlState();
         _gop.Enabled = !busy;
         _fastStart.Enabled = !busy;
         _audioMode.Enabled = !busy;
@@ -2359,6 +2583,8 @@ internal sealed class MainForm : Form
         SelectChoice(_fpsMode, _settings.FrameRateMode);
         _crf.Value = Math.Clamp(_settings.Crf, (int)_crf.Minimum, (int)_crf.Maximum);
         _nvencCq.Value = Math.Clamp(_settings.NvencCq, (int)_nvencCq.Minimum, (int)_nvencCq.Maximum);
+        _svtAv1Crf.Value = Math.Clamp(_settings.SvtAv1Crf, (int)_svtAv1Crf.Minimum, (int)_svtAv1Crf.Maximum);
+        _svtAv1Preset.Value = Math.Clamp(_settings.SvtAv1Preset, (int)_svtAv1Preset.Minimum, (int)_svtAv1Preset.Maximum);
         SelectCombo(_x265Preset, _settings.X265Preset);
         _settings.X265ContentProfile = X265ContentProfiles.Normalize(_settings.X265ContentProfile);
         SelectChoice(_x265ContentProfile, _settings.X265ContentProfile);
@@ -2390,6 +2616,8 @@ internal sealed class MainForm : Form
             _settings.FrameRateMode = _fpsMode.SelectedItem?.ToString() ?? FrameRateModes.Auto;
             _settings.Crf = (int)_crf.Value;
             _settings.NvencCq = (int)_nvencCq.Value;
+            _settings.SvtAv1Crf = (int)_svtAv1Crf.Value;
+            _settings.SvtAv1Preset = (int)_svtAv1Preset.Value;
             _settings.X265Preset = _x265Preset.SelectedItem?.ToString() ?? "slow";
             _settings.X265ContentProfile = X265ContentProfiles.Normalize(_x265ContentProfile.SelectedItem?.ToString());
             _settings.NvencPreset = _nvencPreset.SelectedItem?.ToString() ?? "p6";

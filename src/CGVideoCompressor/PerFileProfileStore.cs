@@ -158,7 +158,7 @@ internal sealed class PerFileProfileStore
     private static bool IsValid(EncodeOptions? options)
     {
         if (options is null) return false;
-        bool encoderValid = options.Encoder is "CPU x265" or "NVIDIA NVENC";
+        bool encoderValid = options.Encoder is "CPU x265" or "NVIDIA NVENC" or "CPU SVT-AV1";
         bool resolutionValid = options.Resolution is "Original" or "720p";
         bool fpsValid = FrameRateModes.IsValid(options.FrameRateMode);
         bool x265PresetValid = options.X265Preset is "ultrafast" or "superfast" or "veryfast" or "faster" or "fast" or "medium" or "slow" or "slower" or "veryslow";
@@ -168,6 +168,8 @@ internal sealed class PerFileProfileStore
         return encoderValid && resolutionValid && fpsValid && audioModeValid
             && options.Crf is >= 15 and <= 40
             && options.NvencCq is >= 15 and <= 35
+            && options.SvtAv1Crf is >= 0 and <= 63
+            && options.SvtAv1Preset is >= 0 and <= 11
             && x265PresetValid && x265ContentProfileValid && nvencPresetValid
             && options.GopSeconds is >= 1 and <= 10
             && options.AudioGainPercent is >= 0 and <= 200

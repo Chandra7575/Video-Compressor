@@ -1,10 +1,12 @@
-# CG Video Compressor v12.0 — C# Preview 15
+# CG Video Compressor v12.0 — C# Preview 16
 
-This is a C# / Windows Forms source preview replacing the PowerShell application shell. Preview 15 adds an optional x265 Benchmark & Auto-Tune workflow; Preview 14 added an FFmpeg/FFprobe dependency manager with first-run download, SHA-256 verification, validation, and manual update checks. Preview 13 adds optional x265 adaptive-quantization content profiles on top of the Preview 12 discard-if-not-smaller output policy, Preview 11 full batch compression reports, and the explicit **Keep source FPS** option to global and per-file settings. It also includes the synchronized side-by-side comparison preview, global and per-file profiles, audio gain and EBU R128, sample estimates, quality assessment, and resumable batches.
+This is a C# / Windows Forms source preview replacing the PowerShell application shell. Preview 16 adds optional CPU SVT-AV1 encoding and a cross-encoder benchmark for x265, NVENC and SVT-AV1; Preview 15 added the x265 Benchmark & Auto-Tune workflow; Preview 14 added an FFmpeg/FFprobe dependency manager with first-run download, SHA-256 verification, validation, and manual update checks. Preview 13 adds optional x265 adaptive-quantization content profiles on top of the Preview 12 discard-if-not-smaller output policy, Preview 11 full batch compression reports, and the explicit **Keep source FPS** option to global and per-file settings. It also includes the synchronized side-by-side comparison preview, global and per-file profiles, audio gain and EBU R128, sample estimates, quality assessment, and resumable batches.
 
 For a detailed explanation of the three frame-rate choices, legacy profile migration, and recommended use, see [Frame-rate modes](docs/FRAME_RATE_MODES.md).
 
 For the recent WinForms layout audit and per-screen visual test checklist, see [UI layout audit](docs/UI_LAYOUT_AUDIT.md).
+
+For SVT-AV1 settings, availability, comparison methodology and limitations, see [AV1 encoder and comparison benchmark](docs/AV1_ENCODER.md).
 
 ## Why .NET 10
 
@@ -18,6 +20,9 @@ The project targets **.NET 10 LTS** rather than .NET 8. Microsoft lists .NET 8 a
 - FFprobe analysis: codec, resolution, frame rate, duration, audio stream count, and bitrate.
 - CPU H.265 / HEVC encoding with `libx265`, configurable CRF and preset.
 - NVIDIA H.265 / HEVC encoding with `hevc_nvenc`, configurable CQ and preset.
+- **Optional CPU AV1 encoding** with FFmpeg `libsvtav1`, configurable SVT-AV1 CRF (0–63) and VOD preset (0–11). HEVC x265 remains the default; AV1 settings are stored in global settings, per-file profiles and resume fingerprints.
+- **Cross-encoder comparison benchmark:** tests selected x265, NVENC and SVT-AV1 candidates against identical timeline samples and lossless FFV1 references. Uses VMAF or SSIM thresholds, reports sample encoding time / realtime speed and estimates full-file size. The smallest candidate that meets the worst-sample quality threshold is recommended. Each encoder uses its own quality scale; CRF/CQ numbers are not directly comparable.
+- The existing **x265 Auto-Tune** remains a separate workflow.
 - Original resolution or **720p maximum for any input resolution** (4K, 1440p, 1080p, 4:3, ultrawide, portrait, square, SD, etc.). The output is fitted to an orientation-aware 720p canvas, preserves aspect ratio, and never upscales smaller sources.
 - FPS modes: auto-reduce sources above 30 FPS to 29.97, preserve source cadence, or force 29.97 FPS.
 - Configurable GOP interval and MP4 Fast Start.
@@ -74,7 +79,8 @@ The previously outstanding v11 features listed in this project are now represent
 - Windows 10 or Windows 11 x64.
 - .NET 10 SDK to build from source. The published application is configured as self-contained, so the .NET runtime does not need to be installed separately on the target PC.
 - FFmpeg and FFprobe can be installed manually (on `PATH`, beside the EXE, or in `tools`) or downloaded on demand using the built-in FFmpeg Dependency Manager. The managed install is stored under `%LOCALAPPDATA%\CGVideoCompressor\Tools\FFmpeg\current\bin`.
-- FFmpeg compiled with `libx265` for CPU encoding.
+- FFmpeg compiled with `libx265` for CPU HEVC encoding.
+- FFmpeg compiled with `libsvtav1` for optional CPU AV1 encoding. The application checks the installed FFmpeg capabilities before encoding or benchmarking.
 - FFmpeg compiled with `libx264` and `ffv1` for the side-by-side comparison preview.
 - FFmpeg compiled with `libvmaf` for VMAF; if absent, Auto mode uses the `ssim` filter when available.
 - A compatible NVIDIA GPU, current driver, and FFmpeg build compiled with `hevc_nvenc` for GPU encoding.
@@ -110,7 +116,7 @@ The application writes to a temporary `.partial.mp4` file, validates it with FFp
 
 The FFmpeg command paths have been exercised in this development environment with synthetic test videos across multiple input resolutions and aspect ratios. The quality-assessment filter graph has been smoke-tested using FFmpeg 7.1.5 with SSIM; this build does not include libvmaf, so VMAF execution and Auto-mode SSIM fallback were not runtime-tested through the C# application. The 720p maximum mode fits landscape sources into 1280×720, portrait sources into 720×1280, and square sources into 720×720, while preserving aspect ratio and never upscaling smaller sources. Tests include 4K, 1440p, 1080p, 4:3, ultrawide, portrait, square, and SD inputs, in addition to frame-rate conversion, MP4 output, Fast Start, and audio stream copy. A synthetic H.264/AAC MPEG-TS source was also converted to HEVC MP4 while preserving 59.94 FPS and its 48 kHz AAC track. Test notes are in `tests/ffmpeg-smoke-test.md`; a real-world TS file from the target collection still needs Windows testing.
 
-The C# project itself could not be compiled here because this environment does not have the .NET SDK installed. Therefore this package is source-ready, not a compiled EXE. FFmpeg audio CLI smoke tests passed with synthetic two-track MP4 audio: 90% gain, 110% gain with oversampled limiting, two-pass EBU R128, silent-track fallback, stream-copy at unchanged gain, and original sample-rate preservation. The EBU test normalized two tracks to approximately -16 LUFS and preserved 48 kHz / 44.1 kHz output rates. These tests validate FFmpeg filter/argument behavior, not the C# application runtime. The C# GUI, audio option persistence, per-file audio profiles, Windows Forms layout, NVENC hardware initialization, and end-to-end queue execution still require Windows validation.
+The Windows x64 GitHub Actions workflow compiles and publishes the source preview. A successful CI publish verifies compilation and packaging, not actual SVT-AV1 encode quality or speed; those still require a representative Windows test with an FFmpeg build that lists `libsvtav1`. FFmpeg audio CLI smoke tests passed with synthetic two-track MP4 audio: 90% gain, 110% gain with oversampled limiting, two-pass EBU R128, silent-track fallback, stream-copy at unchanged gain, and original sample-rate preservation. The EBU test normalized two tracks to approximately -16 LUFS and preserved 48 kHz / 44.1 kHz output rates. These tests validate FFmpeg filter/argument behavior, not the C# application runtime. The C# GUI, audio option persistence, per-file audio profiles, Windows Forms layout, NVENC hardware initialization, and end-to-end queue execution still require Windows validation.
 
 ## Layout
 

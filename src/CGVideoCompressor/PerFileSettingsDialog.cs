@@ -2,11 +2,13 @@ namespace CGVideoCompressor;
 
 internal sealed class PerFileSettingsDialog : Form
 {
-    private readonly RadioChoiceGroup _encoder = new("CPU x265", "NVIDIA NVENC");
+    private readonly RadioChoiceGroup _encoder = new("CPU x265", "NVIDIA NVENC", "CPU SVT-AV1");
     private readonly RadioChoiceGroup _resolution = new("Original", "720p");
     private readonly RadioChoiceGroup _fpsMode = new(FrameRateModes.Auto, FrameRateModes.KeepSource, FrameRateModes.Force2997);
     private readonly NumericUpDown _crf = MakeNumber(15, 40);
     private readonly NumericUpDown _nvencCq = MakeNumber(15, 35);
+    private readonly NumericUpDown _svtAv1Crf = MakeNumber(0, 63);
+    private readonly NumericUpDown _svtAv1Preset = MakeNumber(0, 11);
     private readonly ComboBox _x265Preset = MakeCombo("ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow");
     private readonly RadioChoiceGroup _x265ContentProfile = new(X265ContentProfiles.Standard, X265ContentProfiles.CgLineArt, X265ContentProfiles.DarkScenes);
     private readonly ComboBox _nvencPreset = MakeCombo("p1", "p2", "p3", "p4", "p5", "p6", "p7");
@@ -40,6 +42,8 @@ internal sealed class PerFileSettingsDialog : Form
         SelectChoice(_fpsMode, FrameRateModes.Normalize(initial.FrameRateMode));
         _crf.Value = Math.Clamp(initial.Crf, (int)_crf.Minimum, (int)_crf.Maximum);
         _nvencCq.Value = Math.Clamp(initial.NvencCq, (int)_nvencCq.Minimum, (int)_nvencCq.Maximum);
+        _svtAv1Crf.Value = Math.Clamp(initial.SvtAv1Crf, (int)_svtAv1Crf.Minimum, (int)_svtAv1Crf.Maximum);
+        _svtAv1Preset.Value = Math.Clamp(initial.SvtAv1Preset, (int)_svtAv1Preset.Minimum, (int)_svtAv1Preset.Maximum);
         Select(_x265Preset, initial.X265Preset);
         SelectChoice(_x265ContentProfile, X265ContentProfiles.Normalize(initial.X265ContentProfile));
         Select(_nvencPreset, initial.NvencPreset);
@@ -64,6 +68,8 @@ internal sealed class PerFileSettingsDialog : Form
 
         _toolTip.SetToolTip(_crf, SettingHelp.Crf);
         _toolTip.SetToolTip(_nvencCq, SettingHelp.NvencCq);
+        _toolTip.SetToolTip(_svtAv1Crf, SettingHelp.SvtAv1Crf);
+        _toolTip.SetToolTip(_svtAv1Preset, SettingHelp.SvtAv1Preset);
         _toolTip.SetToolTip(_x265Preset, SettingHelp.X265Preset);
         _toolTip.SetToolTip(_nvencPreset, SettingHelp.NvencPreset);
         _toolTip.SetToolTip(_gop, SettingHelp.Gop);
@@ -100,14 +106,14 @@ internal sealed class PerFileSettingsDialog : Form
             AutoSize = true,
             AutoSizeMode = AutoSizeMode.GrowAndShrink,
             ColumnCount = 2,
-            RowCount = 6,
+            RowCount = 7,
             BackColor = UiTheme.Canvas,
             Padding = new Padding(4),
             GrowStyle = TableLayoutPanelGrowStyle.FixedSize
         };
         videoFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         videoFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < 7; i++)
             videoFields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         videoFields.Controls.Add(Labeled("Encoder", _encoder), 0, 0);
         videoFields.Controls.Add(Labeled("Output resolution", _resolution), 1, 0);
@@ -119,10 +125,12 @@ internal sealed class PerFileSettingsDialog : Form
         videoFields.Controls.Add(Labeled("NVENC preset", _nvencPreset), 1, 3);
         videoFields.Controls.Add(Labeled("x265 content profile", _x265ContentProfile), 0, 4);
         videoFields.Controls.Add(_fastStart, 1, 4);
+        videoFields.Controls.Add(Labeled("SVT-AV1 quality (CRF)", _svtAv1Crf), 0, 5);
+        videoFields.Controls.Add(Labeled("SVT-AV1 preset (0–11)", _svtAv1Preset), 1, 5);
         _encoderHelp.AutoSize = true;
         _encoderHelp.MaximumSize = new Size(800, 0);
         _encoderHelp.Margin = new Padding(6, 4, 6, 4);
-        videoFields.Controls.Add(_encoderHelp, 0, 5);
+        videoFields.Controls.Add(_encoderHelp, 0, 6);
         videoFields.SetColumnSpan(_encoderHelp, 2);
         var videoScroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = UiTheme.Canvas };
         videoScroll.Controls.Add(videoFields);
@@ -205,6 +213,7 @@ internal sealed class PerFileSettingsDialog : Form
 
         _encoder.SelectedIndexChanged += (_, _) => UpdateEncoderControls();
         _x265ContentProfile.SelectedIndexChanged += (_, _) => UpdateEncoderControls();
+        _svtAv1Crf.ValueChanged += (_, _) => UpdateEncoderControls();
         _audioMode.SelectedIndexChanged += (_, _) => UpdateAudioControls();
         _audioGain.ValueChanged += (_, _) => UpdateAudioControls();
         _peakLimiter.CheckedChanged += (_, _) => UpdateAudioControls();
@@ -223,6 +232,8 @@ internal sealed class PerFileSettingsDialog : Form
             FrameRateMode = FrameRateModes.Normalize(_fpsMode.SelectedItem?.ToString() ?? FrameRateModes.Auto),
             Crf = (int)_crf.Value,
             NvencCq = (int)_nvencCq.Value,
+            SvtAv1Crf = (int)_svtAv1Crf.Value,
+            SvtAv1Preset = (int)_svtAv1Preset.Value,
             X265Preset = _x265Preset.SelectedItem?.ToString() ?? "slow",
             X265ContentProfile = X265ContentProfiles.Normalize(_x265ContentProfile.SelectedItem?.ToString()),
             NvencPreset = _nvencPreset.SelectedItem?.ToString() ?? "p6",
@@ -242,21 +253,28 @@ internal sealed class PerFileSettingsDialog : Form
 
     private void UpdateEncoderControls()
     {
-        bool cpu = _encoder.SelectedItem?.ToString() != "NVIDIA NVENC";
-        _crf.Enabled = cpu;
-        _x265Preset.Enabled = cpu;
-        _x265ContentProfile.Enabled = cpu;
-        _nvencCq.Enabled = !cpu;
-        _nvencPreset.Enabled = !cpu;
+        string encoder = _encoder.SelectedItem?.ToString() ?? "CPU x265";
+        bool x265 = encoder == "CPU x265";
+        bool nvenc = encoder == "NVIDIA NVENC";
+        bool svtAv1 = encoder == "CPU SVT-AV1";
+        _crf.Enabled = x265;
+        _x265Preset.Enabled = x265;
+        _x265ContentProfile.Enabled = x265;
+        _nvencCq.Enabled = nvenc;
+        _nvencPreset.Enabled = nvenc;
+        _svtAv1Crf.Enabled = svtAv1;
+        _svtAv1Preset.Enabled = svtAv1;
         string profileNote = X265ContentProfiles.Normalize(_x265ContentProfile.SelectedItem?.ToString()) switch
         {
             var p when p == X265ContentProfiles.CgLineArt => "CG/line art: AQ mode 4 uses edge information.",
             var p when p == X265ContentProfiles.DarkScenes => "Dark scenes: AQ mode 3 biases allocation toward dark areas.",
             _ => "Standard retains x265 default AQ behavior."
         };
-        _encoderHelp.Text = cpu
+        _encoderHelp.Text = x265
             ? "CRF controls x265 quality. " + profileNote
-            : "CQ controls NVENC quality. The x265 content profile is ignored by NVENC.";
+            : nvenc
+                ? "CQ controls NVIDIA HEVC quality. x265 and SVT-AV1 controls are ignored."
+                : "SVT-AV1 CRF controls AV1 quality. This CPU encoder may be slower than NVENC; AV1 CRF and presets use a different scale.";
     }
 
     private void UpdateAudioControls()

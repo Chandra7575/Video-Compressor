@@ -1,5 +1,15 @@
 # Changelog
 
+## Preview 16 — Optional SVT-AV1 and cross-encoder comparison
+
+- Added optional CPU SVT-AV1 MP4 encoding through FFmpeg `libsvtav1`. HEVC x265 remains the default and existing NVENC behavior is retained.
+- Added separate SVT-AV1 CRF (0–63) and VOD preset (0–11) controls, defaulting to CRF 30 / preset 8. The AV1 controls are persisted in global settings and per-file profiles.
+- Added FFmpeg capability detection and a batch preflight prompt when a selected AV1 profile cannot be encoded by the installed build. The prompt offers CPU x265 fallback; a missing AV1 encoder is never silently reported as AV1.
+- Added a separate cross-encoder comparison workflow for x265, NVENC and SVT-AV1. It uses identical sample windows and FFV1 reference segments, a consistent VMAF or SSIM metric, independent encoder-specific quality ranges, minimum sample score, estimated full-file size, encoding duration and real-time speed.
+- Added a comparison results table and CSV report. A measured candidate can be applied to global settings or the selected video's custom profile. The existing x265 Auto-Tune is unchanged.
+- Added SVT-AV1 values to batch and estimate reports. HEVC checkpoint fingerprints omit the new AV1-only settings so existing x265/NVENC completed jobs remain reusable.
+- Added `docs/AV1_ENCODER.md` covering settings, benchmark behavior, compatibility and limitations.
+
 ## Full WinForms layout audit and spacing correction
 
 - Audited the main workspace, Queue/Video/Audio/Output & Quality/Activity tabs, per-file Video/Audio editor, Auto-Tune options/results, FFmpeg dependency manager, comparison preview, shared radio-choice control, and shared button theme.

@@ -286,9 +286,12 @@ internal static class FfTools
             bool sampleEncoded = false;
             Exception? lastEncodeError = null;
             string actualEncoder = options.Encoder;
-            string[] encoderAttempts = options.Encoder.Equals("NVIDIA NVENC", StringComparison.OrdinalIgnoreCase)
-                ? ["NVIDIA NVENC", "CPU x265"]
-                : ["CPU x265"];
+            string[] encoderAttempts = options.Encoder switch
+            {
+                "NVIDIA NVENC" => ["NVIDIA NVENC", "CPU x265"],
+                "CPU SVT-AV1" => ["CPU SVT-AV1"],
+                _ => ["CPU x265"]
+            };
 
             foreach (string encoder in encoderAttempts)
             {
@@ -535,9 +538,12 @@ internal static class FfTools
             Exception? lastError = null;
             try
             {
-                string[] encoderAttempts = options.Encoder.Equals("NVIDIA NVENC", StringComparison.OrdinalIgnoreCase)
-                    ? ["NVIDIA NVENC", "CPU x265"]
-                    : ["CPU x265"];
+                string[] encoderAttempts = options.Encoder switch
+                {
+                    "NVIDIA NVENC" => ["NVIDIA NVENC", "CPU x265"],
+                    "CPU SVT-AV1" => ["CPU SVT-AV1"],
+                    _ => ["CPU x265"]
+                };
 
                 foreach (string encoder in encoderAttempts)
                 {
@@ -855,6 +861,8 @@ internal static class FfTools
         FrameRateMode = source.FrameRateMode,
         Crf = source.Crf,
         NvencCq = source.NvencCq,
+        SvtAv1Crf = source.SvtAv1Crf,
+        SvtAv1Preset = source.SvtAv1Preset,
         X265Preset = source.X265Preset,
         X265ContentProfile = source.X265ContentProfile,
         NvencPreset = source.NvencPreset,
@@ -935,13 +943,22 @@ internal static class FfTools
         {
             args.AddRange(["-c:v", "hevc_nvenc", "-preset", options.NvencPreset, "-rc", "vbr", "-cq", options.NvencCq.ToString(CultureInfo.InvariantCulture), "-b:v", "0", "-g", gopFrames.ToString(CultureInfo.InvariantCulture), "-forced-idr", "1"]);
         }
+        else if (options.Encoder.Equals("CPU SVT-AV1", StringComparison.OrdinalIgnoreCase))
+        {
+            // FFmpeg's libsvtav1 wrapper exposes CRF 0–63 and VOD presets 0–11.
+            args.AddRange(["-c:v", "libsvtav1", "-preset", Math.Clamp(options.SvtAv1Preset, 0, 11).ToString(CultureInfo.InvariantCulture),
+                "-crf", Math.Clamp(options.SvtAv1Crf, 0, 63).ToString(CultureInfo.InvariantCulture),
+                "-g", gopFrames.ToString(CultureInfo.InvariantCulture)]);
+        }
         else
         {
             string x265Params = X265ContentProfiles.BuildX265Params(options.X265ContentProfile);
             args.AddRange(["-c:v", "libx265", "-preset", options.X265Preset, "-crf", options.Crf.ToString(CultureInfo.InvariantCulture), "-g", gopFrames.ToString(CultureInfo.InvariantCulture), "-x265-params", x265Params]);
         }
 
-        args.AddRange(["-tag:v", "hvc1"]);
+        // MP4 uses hvc1 for HEVC. FFmpeg selects the av01 tag for AV1 automatically.
+        if (!options.Encoder.Equals("CPU SVT-AV1", StringComparison.OrdinalIgnoreCase))
+            args.AddRange(["-tag:v", "hvc1"]);
         if (media.AudioStreamCount > 0)
         {
             bool canCopyAudio = audioCopy && options.CanCopyAudio;

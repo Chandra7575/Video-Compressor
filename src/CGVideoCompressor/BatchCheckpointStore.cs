@@ -36,6 +36,15 @@ internal sealed class BatchCheckpointStore
     public static string FingerprintSettings(EncodeOptions options)
     {
         string json = JsonSerializer.Serialize(options);
+        // SVT-AV1 controls are irrelevant to HEVC. Omit their defaults for x265/NVENC
+        // so completed legacy HEVC jobs retain their existing resume fingerprints.
+        if (!options.Encoder.Equals("CPU SVT-AV1", StringComparison.OrdinalIgnoreCase))
+        {
+            JsonObject? settingsNode = JsonNode.Parse(json)?.AsObject();
+            settingsNode?.Remove(nameof(EncodeOptions.SvtAv1Crf));
+            settingsNode?.Remove(nameof(EncodeOptions.SvtAv1Preset));
+            if (settingsNode is not null) json = settingsNode.ToJsonString();
+        }
         // This setting only changes CPU x265. Omit the Standard value from the fingerprint
         // to preserve Preview 12 checkpoint compatibility. Keep non-standard values even
         // for an NVENC request because an NVENC initialization failure can fall back to x265.

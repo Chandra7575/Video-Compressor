@@ -284,6 +284,8 @@ internal static class AutoTuneBenchmarkService
         FrameRateMode = source.FrameRateMode,
         Crf = Math.Clamp(crf, 15, 40),
         NvencCq = source.NvencCq,
+        SvtAv1Crf = source.SvtAv1Crf,
+        SvtAv1Preset = source.SvtAv1Preset,
         X265Preset = source.X265Preset,
         X265ContentProfile = X265ContentProfiles.Normalize(source.X265ContentProfile),
         NvencPreset = source.NvencPreset,
