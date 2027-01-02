@@ -480,7 +480,7 @@ internal sealed class MainForm : Form
             BackColor = Color.White, Margin = Padding.Empty
         };
         layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 27));
-        layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+        layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         layout.Controls.Add(new Label
         {
@@ -490,7 +490,7 @@ internal sealed class MainForm : Form
         layout.Controls.Add(new Label
         {
             Text = description, Dock = DockStyle.Fill, Font = new Font("Segoe UI", 8.5f),
-            ForeColor = UiTheme.Muted, AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft
+            ForeColor = UiTheme.Muted, AutoSize = true, AutoEllipsis = false, TextAlign = ContentAlignment.MiddleLeft
         }, 0, 1);
         content.Dock = DockStyle.Fill;
         content.Margin = Padding.Empty;
