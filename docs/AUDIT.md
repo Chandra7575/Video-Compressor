@@ -471,3 +471,12 @@ Static source review performed: project XML parsed; all C# files were checked fo
 - Removed the forced shared margin so each parent layout keeps its intentional spacing. Reduced the minimum button height to 30 px and vertical padding to 2 px, while retaining the full flat rectangular border and existing primary/secondary color states.
 - Restored the short-option controls to native RadioButtons; the temporary segmented rectangular choice-button implementation has been removed.
 - Windows CI and visual verification should confirm all four sides of Browse, Open output, Batch report, queue toolbar, and dialog buttons at default size and after resizing.
+
+## Contextual tooltips and per-option descriptions
+
+- Added a shared `SettingHelp` catalog and extended `RadioChoiceGroup` with per-option tooltip assignment. The main window and per-file profile editor now share exactly the same descriptions for encoder, resolution, frame-rate, x265 content profile, and audio mode.
+- Quality-assessment options have individual descriptions (Auto fallback, VMAF-only dependency, and SSIM scale). Auto-Tune metric and sample-count options also explain their own tradeoffs.
+- Added tooltips to the x265/NVENC preset selectors, including a guide to each preset level, plus CRF/CQ, GOP, Fast Start, audio gain, peak limiter, LUFS, true peak, AAC bitrate, quality assessment, resume, discard-if-not-smaller, recursive scan, and output destination.
+- Tooltips use a 450 ms initial delay and 12-second display duration so longer explanations can be read. Help text is attached to the actual radio button items, not only the containing control.
+- No option strings or persisted settings were changed. Tooltips do not alter enable/disable logic, FFmpeg arguments, estimates, or output behavior.
+- Windows validation should hover each radio choice and preset field in the main and per-file dialogs, confirm tooltips remain visible and readable, and verify disabled controls still show their help.
