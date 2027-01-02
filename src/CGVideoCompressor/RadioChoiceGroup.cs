@@ -46,6 +46,7 @@ internal sealed class RadioChoiceGroup : UserControl
         Width = 270;
         Height = 54;
         Margin = Padding.Empty;
+        TabStop = false;
 
         _layout = new FlowLayoutPanel
         {
@@ -86,6 +87,14 @@ internal sealed class RadioChoiceGroup : UserControl
 
     public int IndexOf(string value)
         => _buttons.FindIndex(button => string.Equals(button.Text, value, StringComparison.Ordinal));
+
+    public void SetOptionToolTip(ToolTip toolTip, string text)
+    {
+        ArgumentNullException.ThrowIfNull(toolTip);
+        toolTip.SetToolTip(this, text);
+        foreach (RadioButton button in _buttons)
+            toolTip.SetToolTip(button, text);
+    }
 
     protected override void OnEnabledChanged(EventArgs e)
     {
