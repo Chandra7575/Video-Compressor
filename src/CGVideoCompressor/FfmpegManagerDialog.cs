@@ -42,7 +42,7 @@ internal sealed class FfmpegManagerDialog : Form
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // license acknowledgement
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // current tools
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // action buttons
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 30)); // download progress
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // download progress
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); // log
 
         var title = new Label
@@ -91,9 +91,16 @@ internal sealed class FfmpegManagerDialog : Form
         buttons.Controls.Add(_cancelButton);
         buttons.Controls.Add(_closeButton);
 
-        var progressPanel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
-        progressPanel.RowStyles.Add(new RowStyle(SizeType.Absolute, 22));
-        progressPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        var progressPanel = new TableLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 1,
+            RowCount = 2
+        };
+        progressPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        progressPanel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         progressPanel.Controls.Add(_progressLabel, 0, 0);
         progressPanel.Controls.Add(_progress, 0, 1);
 
