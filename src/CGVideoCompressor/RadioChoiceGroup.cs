@@ -46,7 +46,7 @@ internal sealed class RadioChoiceGroup : UserControl
         ForeColor = UiTheme.Ink;
         Font = new Font("Segoe UI", 9f);
         Width = 270;
-        Height = 54;
+        Height = 76;
         Margin = Padding.Empty;
         TabStop = false;
 
@@ -57,6 +57,7 @@ internal sealed class RadioChoiceGroup : UserControl
             WrapContents = true,
             FlowDirection = FlowDirection.LeftToRight,
             BackColor = Color.White,
+            AutoScroll = false,
             Padding = Padding.Empty,
             Margin = Padding.Empty
         };
@@ -71,7 +72,7 @@ internal sealed class RadioChoiceGroup : UserControl
                 UseVisualStyleBackColor = true,
                 ForeColor = UiTheme.Ink,
                 Font = Font,
-                Margin = new Padding(0, 1, 12, 5),
+                Margin = new Padding(0, 2, 10, 3),
                 Padding = new Padding(0, 1, 0, 0),
                 FlatStyle = FlatStyle.Standard
             };
