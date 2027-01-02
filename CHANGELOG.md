@@ -1,10 +1,11 @@
 # Changelog
 
-## Dropdown control visibility refinement
+## Dropdown control redesign
 
-- Replaced flat ComboBox rendering with the native Standard appearance so the outline and arrow/button area remain visible without hover.
-- Added a subtle blue-gray field fill to distinguish selectable dropdowns from plain text fields and white cards.
-- Kept native DropDownList behavior and keyboard/focus handling; no setting values or encoding behavior changed.
+- Replaced property-only ComboBox coloring with owner-drawn rendering because Windows can ignore BackColor on themed native ComboBoxes.
+- Added a clearly tinted selection field, dark-blue outline, left accent rail, and stronger focus indication.
+- Dropdown options now use a blue selected state with white text instead of blending into the white card surface.
+- Kept the native ComboBox popup, selection model, mouse/keyboard interaction, and existing setting/event logic. No FFmpeg or encoding behavior changed.
 
 
 ## UI/UX overhaul — tabbed workspace
