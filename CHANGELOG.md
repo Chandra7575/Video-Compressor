@@ -1,5 +1,16 @@
 # Changelog
 
+## Full WinForms layout audit and spacing correction
+
+- Audited the main workspace, Queue/Video/Audio/Output & Quality/Activity tabs, per-file Video/Audio editor, Auto-Tune options/results, FFmpeg dependency manager, comparison preview, shared radio-choice control, and shared button theme.
+- Replaced fixed-height field wrappers with content-sized TableLayoutPanel wrappers. Radio-choice groups now reserve enough height for wrapped three-option rows.
+- Replaced the per-file Video and Audio percentage-based grid rows with AutoSize rows inside scrollable tab content. This prevents long labels and radio groups from overlapping following settings.
+- Replaced Auto-Tune's equal 25% field rows with AutoSize rows and a scrollable field host; intro/warning/result labels now wrap to their measured height.
+- Increased main header/footer/source-card row allocations, removed excess vertical padding around Browse, and allow main card descriptions to wrap.
+- Made FFmpeg manager action/progress rows and comparison/Auto-Tune result action rows size to their children instead of relying on fixed heights.
+- Added docs/UI_LAYOUT_AUDIT.md with the source-level findings and a Windows visual checklist covering 100%, 125%, and 150% DPI scaling.
+- No encoding behavior, app setting strings, profiles, FFmpeg arguments or batch processing rules were changed.
+
 ## Contextual settings tooltips
 
 - Added per-option descriptions to the encoder, resolution, frame-rate, x265 content-profile, audio-mode, quality-metric, and Auto-Tune choice groups.
