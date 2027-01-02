@@ -480,3 +480,15 @@ Static source review performed: project XML parsed; all C# files were checked fo
 - Tooltips use a 450 ms initial delay and 12-second display duration so longer explanations can be read. Help text is attached to the actual radio button items, not only the containing control.
 - No option strings or persisted settings were changed. Tooltips do not alter enable/disable logic, FFmpeg arguments, estimates, or output behavior.
 - Windows validation should hover each radio choice and preset field in the main and per-file dialogs, confirm tooltips remain visible and readable, and verify disabled controls still show their help.
+
+
+## Full WinForms layout audit
+
+- Audited MainForm, PerFileSettingsDialog, AutoTuneOptionsDialog, AutoTuneResultsDialog, FfmpegManagerDialog, ComparisonPreviewDialog, RadioChoiceGroup, and UiTheme.
+- Confirmed the per-file Video grid's original five 18%-height rows could be shorter than radio-choice wrappers (approximately 100px including margins). Replaced percentage sizing with content-sized rows and a scroll host. The Audio grid now uses the same content-sized strategy.
+- Confirmed Auto-Tune's original four 25%-height rows gave the two-radio-group first row too little vertical room compared with the later numeric-input rows. Replaced with AutoSize rows and a scrollable host.
+- Increased main header, source-folder and footer allocations; removed vertical source-field padding and Browse margins that consumed the remaining cell height.
+- Replaced main field wrappers with content-sized table layouts and allow card descriptions to wrap. RadioChoiceGroup is now 76px high to accommodate two wrapped option rows.
+- Changed Auto-Tune result, FFmpeg manager action/progress, and comparison-preview action rows to size to their contents.
+- Full findings and a per-screen manual test checklist are in docs/UI_LAYOUT_AUDIT.md.
+- Windows CI passed for the layout code. It confirms compile/publish, not actual pixel-level rendering on the user's Windows PC. Manual checks remain required at display scaling levels 100%, 125%, and 150%, and after resizing.
