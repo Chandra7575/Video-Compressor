@@ -1,5 +1,12 @@
 # Changelog
 
+## Action button layout correction
+
+- Fixed action buttons appearing vertically clipped in compact layouts such as the source-folder Browse cell and the footer action grid.
+- The shared theme no longer overwrites layout-specific button margins. Reduced the minimum button height from 34 px to 30 px and tightened vertical padding so dock-filled buttons fit their parent cells.
+- Retained full rectangular borders, primary/secondary colors, hover states, and click behavior.
+- Kept native radio buttons for the short setting choices; longer presets remain dropdowns.
+
 ## Radio-button choices for short option lists
 
 - Replaced dropdowns with visible native radio buttons for settings that have two or three options: encoder, output resolution, frame rate, x265 content profile, audio mode, and quality metric.
