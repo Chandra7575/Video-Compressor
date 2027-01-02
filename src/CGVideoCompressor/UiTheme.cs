@@ -169,9 +169,10 @@ internal static class UiTheme
         button.FlatAppearance.BorderSize = 1;
         button.FlatAppearance.BorderColor = primary ? Accent : Border;
         button.UseVisualStyleBackColor = false;
-        button.Padding = new Padding(10, 4, 10, 4);
-        button.Margin = new Padding(4);
-        button.MinimumSize = new Size(Math.Max(76, button.MinimumSize.Width), 34);
+        // Preserve margins chosen by the parent layout. Several buttons are docked
+        // into compact table cells; forcing a 4px margin there clips the button face.
+        button.Padding = new Padding(8, 2, 8, 2);
+        button.MinimumSize = new Size(Math.Max(76, button.MinimumSize.Width), 30);
 
         if (primary)
         {
