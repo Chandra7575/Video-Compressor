@@ -38,12 +38,12 @@ internal sealed class PerFileSettingsDialog : Form
         SelectChoice(_encoder, initial.Encoder);
         SelectChoice(_resolution, initial.Resolution);
         SelectChoice(_fpsMode, FrameRateModes.Normalize(initial.FrameRateMode));
-        _toolTip.SetToolTip(_fpsMode, "Keep source FPS preserves the source frame timestamps/cadence, including VFR timing. Auto changes sources above 30 FPS to 29.97. 29.97 FPS always forces 30000/1001 CFR.");
+        _fpsMode.SetOptionToolTip(_toolTip, "Keep source FPS preserves the source frame timestamps/cadence, including VFR timing. Auto changes sources above 30 FPS to 29.97. 29.97 FPS always forces 30000/1001 CFR.");
         _crf.Value = Math.Clamp(initial.Crf, (int)_crf.Minimum, (int)_crf.Maximum);
         _nvencCq.Value = Math.Clamp(initial.NvencCq, (int)_nvencCq.Minimum, (int)_nvencCq.Maximum);
         Select(_x265Preset, initial.X265Preset);
         SelectChoice(_x265ContentProfile, X265ContentProfiles.Normalize(initial.X265ContentProfile));
-        _toolTip.SetToolTip(_x265ContentProfile, "CG / line art uses x265 AQ mode 4 (edge-aware). Dark scenes / 8-bit sources use AQ mode 3 (dark-scene bias). Standard keeps x265 defaults. Use the comparison preview to judge your own source clips. Ignored by NVIDIA NVENC.");
+        _x265ContentProfile.SetOptionToolTip(_toolTip, "CG / line art uses x265 AQ mode 4 (edge-aware). Dark scenes / 8-bit sources use AQ mode 3 (dark-scene bias). Standard keeps x265 defaults. Use the comparison preview to judge your own source clips. Ignored by NVIDIA NVENC.");
         Select(_nvencPreset, initial.NvencPreset);
         _gop.Value = Math.Clamp(initial.GopSeconds, (int)_gop.Minimum, (int)_gop.Maximum);
         _fastStart.Checked = initial.FastStart;
