@@ -133,9 +133,9 @@ internal sealed class MainForm : Form
             Dock = DockStyle.Fill, Padding = new Padding(14), ColumnCount = 1, RowCount = 3,
             BackColor = UiTheme.Canvas
         };
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 66));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 76));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 118));
+        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 138));
 
         var header = new Panel
         {
@@ -216,14 +216,14 @@ internal sealed class MainForm : Form
             Dock = DockStyle.Fill, Padding = new Padding(6), ColumnCount = 1, RowCount = 3,
             BackColor = UiTheme.Canvas
         };
-        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 144));
-        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
+        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 160));
+        page.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
         page.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
         var sourceFields = new TableLayoutPanel
         {
             Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1,
-            BackColor = Color.White, Padding = new Padding(0, 3, 0, 0)
+            BackColor = Color.White, Padding = Padding.Empty
         };
         sourceFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         sourceFields.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 116));
@@ -232,7 +232,7 @@ internal sealed class MainForm : Form
         _inputFolder.Margin = new Padding(4, 3, 8, 3);
         _browseButton.Text = "Browse...";
         _browseButton.Dock = DockStyle.Fill;
-        _browseButton.Margin = new Padding(0, 2, 8, 2);
+        _browseButton.Margin = new Padding(0, 0, 8, 0);
         _recursive.Text = "Include subfolders";
         _recursive.Anchor = AnchorStyles.Left;
         _recursive.Margin = new Padding(4, 9, 0, 0);
@@ -539,21 +539,39 @@ internal sealed class MainForm : Form
 
     private static Control Labeled(string title, Control control)
     {
-        bool choiceButtons = control is RadioChoiceGroup;
-        var panel = new FlowLayoutPanel
+        var panel = new TableLayoutPanel
         {
-            AutoSize = false, Width = 228, Height = choiceButtons ? 100 : 66, WrapContents = false,
-            FlowDirection = FlowDirection.TopDown, Margin = new Padding(6, 5, 10, 5),
-            Padding = Padding.Empty, BackColor = Color.White
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Width = 228,
+            ColumnCount = 1,
+            RowCount = 2,
+            Margin = new Padding(6, 5, 10, 5),
+            Padding = Padding.Empty,
+            BackColor = Color.White,
+            GrowStyle = TableLayoutPanelGrowStyle.FixedSize
         };
-        panel.Controls.Add(new Label { Text = title, AutoSize = true, ForeColor = UiTheme.Muted, Margin = new Padding(0, 0, 0, 5) });
+        panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        var label = new Label
+        {
+            Text = title,
+            AutoSize = true,
+            MaximumSize = new Size(218, 0),
+            ForeColor = UiTheme.Muted,
+            Margin = new Padding(0, 0, 0, 5)
+        };
         control.Margin = Padding.Empty;
         if (control is RadioChoiceGroup choices)
         {
             choices.Width = 218;
-            choices.Height = 66;
+            choices.Height = 76;
         }
-        panel.Controls.Add(control);
+
+        panel.Controls.Add(label, 0, 0);
+        panel.Controls.Add(control, 0, 1);
         return panel;
     }
 
