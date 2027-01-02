@@ -1,5 +1,13 @@
 # Changelog
 
+## Radio-button choices for short option lists
+
+- Replaced dropdowns with visible native radio buttons for settings that have two or three options: encoder, output resolution, frame rate, x265 content profile, audio mode, and quality metric.
+- Applied the same choice treatment to per-file settings and the Auto-Tune metric/sample-count options.
+- Kept dropdowns for longer preset lists, including x265 and NVENC presets.
+- Added a shared `RadioChoiceGroup` control so all selected values continue to use the existing strings and indices. Existing settings/profile JSON and FFmpeg option mapping remain unchanged.
+- The global layout reserves more vertical space for wrapped radio groups; per-file and Auto-Tune dialogs retain their existing sections and behavior.
+
 ## Dropdown control redesign
 
 - Replaced property-only ComboBox coloring with owner-drawn rendering because Windows can ignore BackColor on themed native ComboBoxes.
