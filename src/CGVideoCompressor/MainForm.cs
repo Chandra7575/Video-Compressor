@@ -1018,7 +1018,7 @@ internal sealed class MainForm : Form
             }
             else
             {
-                _encoder.SelectedItem = "CPU x265";
+                _encoder.SelectedIndex = _encoder.IndexOf("CPU x265");
                 _crf.Value = Math.Clamp(recommendedCrf, (int)_crf.Minimum, (int)_crf.Maximum);
                 SaveSettings();
                 ClearEstimates();
