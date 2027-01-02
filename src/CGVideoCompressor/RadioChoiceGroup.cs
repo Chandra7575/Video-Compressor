@@ -90,12 +90,19 @@ internal sealed class RadioChoiceGroup : UserControl
     internal int IndexOf(string value)
         => _buttons.FindIndex(button => string.Equals(button.Text, value, StringComparison.Ordinal));
 
-    internal void SetOptionToolTip(ToolTip toolTip, string text)
+    internal void SetOptionToolTips(ToolTip toolTip, IReadOnlyDictionary<string, string> descriptions)
     {
         ArgumentNullException.ThrowIfNull(toolTip);
-        toolTip.SetToolTip(this, text);
+        ArgumentNullException.ThrowIfNull(descriptions);
+
         foreach (RadioButton button in _buttons)
-            toolTip.SetToolTip(button, text);
+        {
+            if (descriptions.TryGetValue(button.Text, out string? description)
+                && !string.IsNullOrWhiteSpace(description))
+            {
+                toolTip.SetToolTip(button, description);
+            }
+        }
     }
 
     protected override void OnEnabledChanged(EventArgs e)
