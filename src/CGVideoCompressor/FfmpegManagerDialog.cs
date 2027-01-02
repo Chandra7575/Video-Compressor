@@ -12,7 +12,7 @@ internal sealed class FfmpegManagerDialog : Form
         AutoSize = true,
         Text = "I understand this downloads a third-party GPLv3 FFmpeg build from Gyan.dev and installs it for this Windows user."
     };
-    private readonly ProgressBar _progress = new() { Dock = DockStyle.Fill, Minimum = 0, Maximum = 100 };
+    private readonly ProgressBar _progress = new() { Dock = DockStyle.Fill, Minimum = 0, Maximum = 100, MinimumSize = new Size(0, 18) };
     private readonly Label _progressLabel = new() { Text = "Idle", AutoSize = true };
     private readonly TextBox _log = new() { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, WordWrap = false, Font = new Font("Consolas", 9f) };
     private readonly Button _installButton = new() { Text = "Install / repair latest Essentials", AutoSize = true };
