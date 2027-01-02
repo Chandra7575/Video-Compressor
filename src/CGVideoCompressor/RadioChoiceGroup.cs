@@ -14,6 +14,8 @@ internal sealed class RadioChoiceGroup : UserControl
 
     internal object? SelectedItem => SelectedIndex >= 0 ? _buttons[SelectedIndex].Text : null;
 
+    [System.ComponentModel.Browsable(false)]
+    [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     internal int SelectedIndex
     {
         get => _buttons.FindIndex(button => button.Checked);
