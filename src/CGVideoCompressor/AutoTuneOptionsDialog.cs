@@ -161,7 +161,6 @@ internal sealed class AutoTuneOptionsDialog : Form
 
     private static Control Labeled(string title, Control control)
     {
-        bool choiceGroup = control is RadioChoiceGroup;
         var panel = new TableLayoutPanel
         {
             AutoSize = true,
@@ -220,8 +219,9 @@ internal sealed class AutoTuneResultsDialog : Form
             Text = recommended is null
                 ? $"{fileName}\r\nNo candidate met {thresholdText}. Review the scores or rerun with a different range/threshold."
                 : $"{fileName}\r\nRecommended: CPU x265 CRF {recommended.Crf} · estimated {recommended.EstimatedSizeText} · worst sample {recommended.MinimumScore:0.####} meets {thresholdText}.",
-            Dock = DockStyle.Fill,
-            AutoEllipsis = true,
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            MaximumSize = new Size(860, 0),
             ForeColor = recommended is null ? Color.DarkOrange : Color.DarkGreen
         };
 
@@ -266,11 +266,21 @@ internal sealed class AutoTuneResultsDialog : Form
         var note = new Label
         {
             Text = $"Preset: {result.X265Preset} · x265 profile: {result.X265ContentProfile} · {result.SampleCount} sample window(s). Size includes an audio-rate estimate and container overhead; actual full-encode size can differ.",
-            Dock = DockStyle.Fill,
-            AutoEllipsis = true,
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            MaximumSize = new Size(860, 0),
             ForeColor = Color.DimGray
         };
-        var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, WrapContents = false, Padding = new Padding(0, 6, 0, 0) };
+        var buttons = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            FlowDirection = FlowDirection.RightToLeft,
+            WrapContents = false,
+            Padding = new Padding(0, 6, 0, 0),
+            Margin = Padding.Empty
+        };
         var close = new Button { Text = "Close", AutoSize = true, DialogResult = DialogResult.Cancel };
         var apply = new Button { Text = "Apply recommendation", AutoSize = true, Enabled = recommended is not null };
         apply.Click += (_, _) =>
@@ -283,10 +293,10 @@ internal sealed class AutoTuneResultsDialog : Form
         buttons.Controls.Add(apply);
 
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(12), ColumnCount = 1, RowCount = 4 };
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 68));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 42));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.Controls.Add(heading, 0, 0);
         root.Controls.Add(grid, 0, 1);
         root.Controls.Add(note, 0, 2);
