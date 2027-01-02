@@ -1,3 +1,4 @@
+# Build feature branches before their changes are merged into a release branch.
 name: Windows x64 folder-deployment diagnostic
 
 on:
