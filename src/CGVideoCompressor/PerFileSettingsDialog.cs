@@ -86,7 +86,7 @@ internal sealed class PerFileSettingsDialog : Form
         {
             Text = "Custom settings for: " + fileName + Environment.NewLine +
                    "This profile is saved for this video. Later global setting changes will not alter it.",
-            Dock = DockStyle.Fill, AutoEllipsis = true,
+            Dock = DockStyle.Fill, AutoEllipsis = true, MinimumSize = new Size(0, 46),
             Font = new Font("Segoe UI", 9.5f, FontStyle.Bold), ForeColor = UiTheme.Ink
         }, 0, 0);
 
@@ -119,9 +119,9 @@ internal sealed class PerFileSettingsDialog : Form
         videoFields.Controls.Add(Labeled("NVENC preset", _nvencPreset), 1, 3);
         videoFields.Controls.Add(Labeled("x265 content profile", _x265ContentProfile), 0, 4);
         videoFields.Controls.Add(_fastStart, 1, 4);
-        _encoderHelp.Dock = DockStyle.Fill;
-        _encoderHelp.AutoSize = false;
-        _encoderHelp.MaximumSize = new Size(0, 48);
+        _encoderHelp.AutoSize = true;
+        _encoderHelp.MaximumSize = new Size(800, 0);
+        _encoderHelp.Margin = new Padding(6, 4, 6, 4);
         videoFields.Controls.Add(_encoderHelp, 0, 5);
         videoFields.SetColumnSpan(_encoderHelp, 2);
         var videoScroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = UiTheme.Canvas };
@@ -154,9 +154,9 @@ internal sealed class PerFileSettingsDialog : Form
             Text = "Keep original copies compatible audio streams. Gain and EBU R128 encode audio to AAC when processing is required.",
             Dock = DockStyle.Fill, ForeColor = UiTheme.Muted, AutoEllipsis = true
         };
-        audioHelp.Dock = DockStyle.Fill;
-        audioHelp.AutoSize = false;
-        audioHelp.MaximumSize = new Size(0, 42);
+        audioHelp.AutoSize = true;
+        audioHelp.MaximumSize = new Size(800, 0);
+        audioHelp.Margin = new Padding(6, 4, 6, 4);
         audioFields.Controls.Add(audioHelp, 0, 3);
         audioFields.SetColumnSpan(audioHelp, 2);
         var audioScroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = UiTheme.Canvas };
@@ -169,8 +169,13 @@ internal sealed class PerFileSettingsDialog : Form
 
         var buttons = new FlowLayoutPanel
         {
-            Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft,
-            WrapContents = false, Padding = new Padding(0, 7, 0, 0)
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            FlowDirection = FlowDirection.RightToLeft,
+            WrapContents = false,
+            Padding = new Padding(0, 7, 0, 0),
+            Margin = Padding.Empty
         };
         var cancel = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
         var useGlobal = new Button { Text = "Use global settings", AutoSize = true };
@@ -190,7 +195,10 @@ internal sealed class PerFileSettingsDialog : Form
         root.Controls.Add(new Label
         {
             Text = "720p preserves aspect ratio, fits landscape into 1280×720 or portrait into 720×1280, and never enlarges smaller sources.",
-            Dock = DockStyle.Fill, ForeColor = UiTheme.Muted, AutoEllipsis = true
+            AutoSize = true,
+            MaximumSize = new Size(860, 0),
+            ForeColor = UiTheme.Muted,
+            Margin = new Padding(0, 4, 0, 0)
         }, 0, 3);
         Controls.Add(root);
         UiTheme.Apply(this);
