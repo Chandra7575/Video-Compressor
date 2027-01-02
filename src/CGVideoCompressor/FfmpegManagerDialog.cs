@@ -41,7 +41,7 @@ internal sealed class FfmpegManagerDialog : Form
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // upstream links
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // license acknowledgement
         root.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // current tools
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 44)); // action buttons
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize)); // action buttons
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 30)); // download progress
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); // log
 
@@ -76,7 +76,15 @@ internal sealed class FfmpegManagerDialog : Form
         statusLayout.Controls.Add(_capabilityStatus, 0, 2);
         status.Controls.Add(statusLayout);
 
-        var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = true };
+        var buttons = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            WrapContents = true,
+            Padding = new Padding(0, 2, 0, 4),
+            Margin = Padding.Empty
+        };
         buttons.Controls.Add(_installButton);
         buttons.Controls.Add(_updateButton);
         buttons.Controls.Add(_openFolderButton);
