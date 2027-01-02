@@ -462,3 +462,12 @@ Static source review performed: project XML parsed; all C# files were checked fo
 - Applied the same radio choices in the global settings page, per-file profile dialog, and Auto-Tune dialog to avoid inconsistent interaction patterns.
 - The new control exposes the same selected string/index semantics to existing UI logic. Persisted setting names/values, profile JSON, encoder option mapping, and event-driven state updates remain unchanged.
 - Manual Windows validation should check wrapped labels, radio selection with mouse and arrow keys, disabled state while a batch is active, settings persistence after restart, and per-file profile save/reload.
+
+
+## Action button clipping correction
+
+- Clarified feedback: the issue concerned normal action buttons such as Browse and Open output, not the radio-option controls.
+- The shared button theme previously replaced each button's configured margin with `Padding(4)` and required a 34 px minimum height. This over-constrained dock-filled buttons inside compact TableLayoutPanel cells; the Browse button's source-card row and the footer's two-row action grid were particularly tight.
+- Removed the forced shared margin so each parent layout keeps its intentional spacing. Reduced the minimum button height to 30 px and vertical padding to 2 px, while retaining the full flat rectangular border and existing primary/secondary color states.
+- Restored the short-option controls to native RadioButtons; the temporary segmented rectangular choice-button implementation has been removed.
+- Windows CI and visual verification should confirm all four sides of Browse, Open output, Batch report, queue toolbar, and dialog buttons at default size and after resizing.
