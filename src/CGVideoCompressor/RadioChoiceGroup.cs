@@ -10,11 +10,11 @@ internal sealed class RadioChoiceGroup : UserControl
     private readonly List<RadioButton> _buttons = [];
     private bool _changingSelection;
 
-    public event EventHandler? SelectedIndexChanged;
+    internal event EventHandler? SelectedIndexChanged;
 
-    public object? SelectedItem => SelectedIndex >= 0 ? _buttons[SelectedIndex].Text : null;
+    internal object? SelectedItem => SelectedIndex >= 0 ? _buttons[SelectedIndex].Text : null;
 
-    public int SelectedIndex
+    internal int SelectedIndex
     {
         get => _buttons.FindIndex(button => button.Checked);
         set
@@ -85,10 +85,10 @@ internal sealed class RadioChoiceGroup : UserControl
         _buttons[0].Checked = true;
     }
 
-    public int IndexOf(string value)
+    internal int IndexOf(string value)
         => _buttons.FindIndex(button => string.Equals(button.Text, value, StringComparison.Ordinal));
 
-    public void SetOptionToolTip(ToolTip toolTip, string text)
+    internal void SetOptionToolTip(ToolTip toolTip, string text)
     {
         ArgumentNullException.ThrowIfNull(toolTip);
         toolTip.SetToolTip(this, text);
