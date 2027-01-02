@@ -269,3 +269,7 @@ See [Benchmark & Auto-Tune guide](docs/AUTO_TUNE_GUIDE.md) for setup, metrics, r
 - **Apply recommendation** is explicit. When applied, the selected item's effective settings switch to CPU x265 and adopt the recommended CRF. A custom profile updates only that file; otherwise Global settings are updated. Closing results without applying leaves settings unchanged.
 - The benchmark writes `Compressed/AutoTune_<source>_<timestamp>.csv`; temporary reference/candidate samples are held in the OS temp folder and deleted on completion, failure or cancellation. The benchmark itself does not create batch outputs or alter the resume checkpoint.
 - Size projections are approximate. Test several representative CG scenes and review the before/after comparison before using a chosen threshold across a large collection. VMAF requires `libvmaf`; Auto falls back to SSIM when needed.
+
+## Preview 16 branch
+
+The optional SVT-AV1 encoder and cross-encoder comparison are developed on `release/av1-preview-16`. This is a preview branch; the main release branch is unchanged.
