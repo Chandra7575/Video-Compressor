@@ -2,10 +2,10 @@ namespace CGVideoCompressor;
 
 internal sealed class AutoTuneOptionsDialog : Form
 {
-    private readonly RadioChoiceGroup _metricMode = new("Auto (VMAF → SSIM)", "VMAF only", "SSIM only") { Width = 270 };
+    private readonly ChoiceButtonGroup _metricMode = new("Auto (VMAF → SSIM)", "VMAF only", "SSIM only") { Width = 270 };
     private readonly NumericUpDown _startCrf = new() { Minimum = 15, Maximum = 38, Increment = 2, Width = 80, Value = 22 };
     private readonly NumericUpDown _endCrf = new() { Minimum = 17, Maximum = 40, Increment = 2, Width = 80, Value = 28 };
-    private readonly RadioChoiceGroup _sampleCount = new("1 sample (quick)", "2 samples", "3 samples (recommended)") { Width = 270 };
+    private readonly ChoiceButtonGroup _sampleCount = new("1 sample (quick)", "2 samples", "3 samples (recommended)") { Width = 270 };
     private readonly NumericUpDown _vmafThreshold = new() { Minimum = 80, Maximum = 100, DecimalPlaces = 1, Increment = 0.5m, Width = 90, Value = 95 };
     private readonly NumericUpDown _ssimThreshold = new() { Minimum = 0.9000m, Maximum = 1.0000m, DecimalPlaces = 4, Increment = 0.0025m, Width = 90, Value = 0.9850m };
 
