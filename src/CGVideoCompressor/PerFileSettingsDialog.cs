@@ -32,7 +32,7 @@ internal sealed class PerFileSettingsDialog : Form
         MaximizeBox = false;
         MinimizeBox = false;
         ShowInTaskbar = false;
-        ClientSize = new Size(850, 650);
+        ClientSize = new Size(900, 680);
         Font = new Font("Segoe UI", 9f);
 
         SelectChoice(_encoder, initial.Encoder);
@@ -78,10 +78,10 @@ internal sealed class PerFileSettingsDialog : Form
         {
             Dock = DockStyle.Fill, Padding = new Padding(14), ColumnCount = 1, RowCount = 4
         };
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.Controls.Add(new Label
         {
             Text = "Custom settings for: " + fileName + Environment.NewLine +
@@ -96,13 +96,19 @@ internal sealed class PerFileSettingsDialog : Form
 
         var videoFields = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 6,
-            BackColor = UiTheme.Canvas, Padding = new Padding(4)
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 2,
+            RowCount = 6,
+            BackColor = UiTheme.Canvas,
+            Padding = new Padding(4),
+            GrowStyle = TableLayoutPanelGrowStyle.FixedSize
         };
         videoFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         videoFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        for (int i = 0; i < 5; i++) videoFields.RowStyles.Add(new RowStyle(SizeType.Percent, 18));
-        videoFields.RowStyles.Add(new RowStyle(SizeType.Percent, 10));
+        for (int i = 0; i < 6; i++)
+            videoFields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         videoFields.Controls.Add(Labeled("Encoder", _encoder), 0, 0);
         videoFields.Controls.Add(Labeled("Output resolution", _resolution), 1, 0);
         videoFields.Controls.Add(Labeled("Frame rate", _fpsMode), 0, 1);
@@ -113,19 +119,30 @@ internal sealed class PerFileSettingsDialog : Form
         videoFields.Controls.Add(Labeled("NVENC preset", _nvencPreset), 1, 3);
         videoFields.Controls.Add(Labeled("x265 content profile", _x265ContentProfile), 0, 4);
         videoFields.Controls.Add(_fastStart, 1, 4);
+        _encoderHelp.Dock = DockStyle.Fill;
+        _encoderHelp.AutoSize = false;
+        _encoderHelp.MaximumSize = new Size(0, 48);
         videoFields.Controls.Add(_encoderHelp, 0, 5);
         videoFields.SetColumnSpan(_encoderHelp, 2);
-        videoTab.Controls.Add(videoFields);
+        var videoScroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = UiTheme.Canvas };
+        videoScroll.Controls.Add(videoFields);
+        videoTab.Controls.Add(videoScroll);
 
         var audioFields = new TableLayoutPanel
         {
-            Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 4,
-            BackColor = UiTheme.Canvas, Padding = new Padding(4)
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 2,
+            RowCount = 4,
+            BackColor = UiTheme.Canvas,
+            Padding = new Padding(4),
+            GrowStyle = TableLayoutPanelGrowStyle.FixedSize
         };
         audioFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         audioFields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        for (int i = 0; i < 3; i++) audioFields.RowStyles.Add(new RowStyle(SizeType.Percent, 27));
-        audioFields.RowStyles.Add(new RowStyle(SizeType.Percent, 19));
+        for (int i = 0; i < 4; i++)
+            audioFields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         audioFields.Controls.Add(Labeled("Audio handling", _audioMode), 0, 0);
         audioFields.Controls.Add(Labeled("Gain (%)", _audioGain), 1, 0);
         audioFields.Controls.Add(_peakLimiter, 0, 1);
@@ -137,9 +154,14 @@ internal sealed class PerFileSettingsDialog : Form
             Text = "Keep original copies compatible audio streams. Gain and EBU R128 encode audio to AAC when processing is required.",
             Dock = DockStyle.Fill, ForeColor = UiTheme.Muted, AutoEllipsis = true
         };
+        audioHelp.Dock = DockStyle.Fill;
+        audioHelp.AutoSize = false;
+        audioHelp.MaximumSize = new Size(0, 42);
         audioFields.Controls.Add(audioHelp, 0, 3);
         audioFields.SetColumnSpan(audioHelp, 2);
-        audioTab.Controls.Add(audioFields);
+        var audioScroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = UiTheme.Canvas };
+        audioScroll.Controls.Add(audioFields);
+        audioTab.Controls.Add(audioScroll);
 
         tabs.TabPages.Add(videoTab);
         tabs.TabPages.Add(audioTab);
@@ -262,20 +284,39 @@ internal sealed class PerFileSettingsDialog : Form
 
     private static Control Labeled(string label, Control control)
     {
-        bool choiceButtons = control is RadioChoiceGroup;
-        var panel = new FlowLayoutPanel
+        var panel = new TableLayoutPanel
         {
-            AutoSize = false, Width = 245, Height = choiceButtons ? 92 : 68, FlowDirection = FlowDirection.TopDown,
-            WrapContents = false, Margin = new Padding(6), BackColor = UiTheme.Canvas
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Width = 245,
+            ColumnCount = 1,
+            RowCount = 2,
+            Margin = new Padding(6),
+            Padding = Padding.Empty,
+            BackColor = UiTheme.Canvas,
+            GrowStyle = TableLayoutPanelGrowStyle.FixedSize
         };
-        panel.Controls.Add(new Label { Text = label, AutoSize = true, ForeColor = UiTheme.Muted, Margin = new Padding(0, 0, 0, 5) });
+        panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        var labelControl = new Label
+        {
+            Text = label,
+            AutoSize = true,
+            MaximumSize = new Size(235, 0),
+            ForeColor = UiTheme.Muted,
+            Margin = new Padding(0, 0, 0, 5)
+        };
         control.Margin = Padding.Empty;
         if (control is RadioChoiceGroup choices)
         {
             choices.Width = 235;
-            choices.Height = 66;
+            choices.Height = 76;
         }
-        panel.Controls.Add(control);
+
+        panel.Controls.Add(labelControl, 0, 0);
+        panel.Controls.Add(control, 0, 1);
         return panel;
     }
 
