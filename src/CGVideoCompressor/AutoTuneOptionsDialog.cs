@@ -8,6 +8,7 @@ internal sealed class AutoTuneOptionsDialog : Form
     private readonly RadioChoiceGroup _sampleCount = new("1 sample (quick)", "2 samples", "3 samples (recommended)") { Width = 270 };
     private readonly NumericUpDown _vmafThreshold = new() { Minimum = 80, Maximum = 100, DecimalPlaces = 1, Increment = 0.5m, Width = 90, Value = 95 };
     private readonly NumericUpDown _ssimThreshold = new() { Minimum = 0.9000m, Maximum = 1.0000m, DecimalPlaces = 4, Increment = 0.0025m, Width = 90, Value = 0.9850m };
+    private readonly ToolTip _toolTip = new();
 
     public AutoTuneConfiguration? Configuration { get; private set; }
 
@@ -21,6 +22,22 @@ internal sealed class AutoTuneOptionsDialog : Form
         ShowInTaskbar = false;
         ClientSize = new Size(620, 455);
         Font = new Font("Segoe UI", 9f);
+
+        _toolTip.InitialDelay = 450;
+        _toolTip.ReshowDelay = 100;
+        _toolTip.AutoPopDelay = 12000;
+        _toolTip.ShowAlways = true;
+        _metricMode.SetOptionToolTips(_toolTip, SettingHelp.QualityMetricOptions);
+        _sampleCount.SetOptionToolTips(_toolTip, new Dictionary<string, string>
+        {
+            ["1 sample (quick)"] = "Fastest benchmark with only one timeline window. Useful for a rough check, but it may miss changes between scenes.",
+            ["2 samples"] = "Checks two separated timeline windows. A middle ground between speed and source coverage.",
+            ["3 samples (recommended)"] = "Checks three separated timeline windows for better coverage across the clip. Takes longer, but is the recommended default."
+        });
+        _toolTip.SetToolTip(_startCrf, "First x265 CRF candidate to test. Lower CRF means higher quality and typically larger files. The benchmark tests candidates in steps of 2.");
+        _toolTip.SetToolTip(_endCrf, "Last x265 CRF candidate to test. Higher CRF means lower quality and typically smaller files. Keep it above the starting CRF.");
+        _toolTip.SetToolTip(_vmafThreshold, "Minimum acceptable VMAF score (0–100). Every tested sample window must meet this threshold for a candidate to qualify.");
+        _toolTip.SetToolTip(_ssimThreshold, "Minimum acceptable SSIM score (0–1). Every tested sample window must meet this threshold for a candidate to qualify.");
 
         _metricMode.SelectedIndex = 0;
         _sampleCount.SelectedIndex = 2;
