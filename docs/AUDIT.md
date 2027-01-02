@@ -446,9 +446,10 @@ Static source review performed: project XML parsed; all C# files were checked fo
 - Increased the queue source-folder card's row height to preserve usable space for the path field, Browse button, and recursive-scan option at the default window size.
 - Applied the shared theme to both the Auto-Tune configuration dialog and its results dialog.
 
-### Dropdown control refinement
-- User feedback identified that flat dropdowns blended into the white card surface and did not look interactive.
-- Replaced `FlatStyle.Flat` with `FlatStyle.Standard`, which uses the documented native three-dimensional appearance rather than only revealing a raised appearance on hover (`Popup`). Reference: https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.flatstyle.
-- Applied a light blue-gray dropdown field fill, preserving the existing DropDownList selection model. Reference: https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.combobox.flatstyle.
-- Fluent Dropdown guidance describes a compact selectable field that expands to show available options; the revised treatment makes that interaction affordance clearer in the collapsed state. Reference: https://fluent2.microsoft.design/components/web/react/core/dropdown/usage.
-- Windows dropdown-list guidance confirms that the compact control displays the current selection and expands to present the selectable items. Reference: https://learn.microsoft.com/en-us/windows/apps/design/controls/combo-box.
+### Dropdown control redesign — owner-drawn pass
+- Follow-up user feedback confirmed the previous property-only change still rendered white on the target PC. The likely cause is native Windows ComboBox theming overriding the control's BackColor; setting FlatStyle.Standard alone was not a reliable visual treatment.
+- Switched the shared theme to `DrawMode.OwnerDrawFixed` and a shared `DrawItem` painter. The collapsed selection receives a stronger blue-tinted fill, dark-blue border, left accent rail, and a stronger border while focused. Popup items use a blue selected state with white text.
+- Kept the actual Windows Forms ComboBox in place. The OS continues to own popup opening, item selection, keyboard navigation, and focus behavior; only item appearance is owner-drawn. Reference: https://learn.microsoft.com/en-us/dotnet/desktop/winforms/controls/controls-with-built-in-owner-drawing-support and https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.combobox.drawitem.
+- This is intended to apply centrally to ComboBoxes in the main workspace and themed dialogs, including per-file settings and Auto-Tune.
+- No encoder arguments, settings values, event handlers, profiles, or batch behavior were intentionally changed.
+- Windows CI build and visual validation are separate checks. After building, manually inspect the collapsed fields and open lists on the user's Windows 10 display, including focus, keyboard selection, enabled/disabled controls, and per-file dialogs.
