@@ -4,6 +4,8 @@ This is a C# / Windows Forms source preview replacing the PowerShell application
 
 For a detailed explanation of the three frame-rate choices, legacy profile migration, and recommended use, see [Frame-rate modes](docs/FRAME_RATE_MODES.md).
 
+For the recent WinForms layout audit and per-screen visual test checklist, see [UI layout audit](docs/UI_LAYOUT_AUDIT.md).
+
 ## Why .NET 10
 
 The project targets **.NET 10 LTS** rather than .NET 8. Microsoft lists .NET 8 as out of support from November 10, 2026, while .NET 10 is an active LTS release supported through November 2028. See [Microsoft's .NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy) and [the .NET 8/9 end-of-support announcement](https://devblogs.microsoft.com/dotnet/dotnet-8-9-end-of-support/).
