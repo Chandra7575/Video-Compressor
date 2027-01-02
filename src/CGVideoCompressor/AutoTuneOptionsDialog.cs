@@ -89,8 +89,6 @@ internal sealed class AutoTuneOptionsDialog : Form
             MaximumSize = new Size(680, 0),
             ForeColor = Color.DimGray
         };
-        info.AutoSize = true;
-        info.MaximumSize = new Size(680, 0);
         fields.Controls.Add(info, 0, 3);
         fields.SetColumnSpan(info, 2);
         var fieldsHost = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = SystemColors.Control };
