@@ -38,12 +38,10 @@ internal sealed class PerFileSettingsDialog : Form
         SelectChoice(_encoder, initial.Encoder);
         SelectChoice(_resolution, initial.Resolution);
         SelectChoice(_fpsMode, FrameRateModes.Normalize(initial.FrameRateMode));
-        _fpsMode.SetOptionToolTip(_toolTip, "Keep source FPS preserves the source frame timestamps/cadence, including VFR timing. Auto changes sources above 30 FPS to 29.97. 29.97 FPS always forces 30000/1001 CFR.");
         _crf.Value = Math.Clamp(initial.Crf, (int)_crf.Minimum, (int)_crf.Maximum);
         _nvencCq.Value = Math.Clamp(initial.NvencCq, (int)_nvencCq.Minimum, (int)_nvencCq.Maximum);
         Select(_x265Preset, initial.X265Preset);
         SelectChoice(_x265ContentProfile, X265ContentProfiles.Normalize(initial.X265ContentProfile));
-        _x265ContentProfile.SetOptionToolTip(_toolTip, "CG / line art uses x265 AQ mode 4 (edge-aware). Dark scenes / 8-bit sources use AQ mode 3 (dark-scene bias). Standard keeps x265 defaults. Use the comparison preview to judge your own source clips. Ignored by NVIDIA NVENC.");
         Select(_nvencPreset, initial.NvencPreset);
         _gop.Value = Math.Clamp(initial.GopSeconds, (int)_gop.Minimum, (int)_gop.Maximum);
         _fastStart.Checked = initial.FastStart;
@@ -53,6 +51,28 @@ internal sealed class PerFileSettingsDialog : Form
         _loudnessTarget.Value = Math.Clamp((decimal)initial.LoudnessTargetLufs, _loudnessTarget.Minimum, _loudnessTarget.Maximum);
         _truePeakTarget.Value = Math.Clamp((decimal)initial.TruePeakTargetDbtp, _truePeakTarget.Minimum, _truePeakTarget.Maximum);
         _audioBitrate.Value = Math.Clamp(initial.AudioBitrateKbps, (int)_audioBitrate.Minimum, (int)_audioBitrate.Maximum);
+
+        _toolTip.InitialDelay = 450;
+        _toolTip.ReshowDelay = 100;
+        _toolTip.AutoPopDelay = 12000;
+        _toolTip.ShowAlways = true;
+        _encoder.SetOptionToolTips(_toolTip, SettingHelp.EncoderOptions);
+        _resolution.SetOptionToolTips(_toolTip, SettingHelp.ResolutionOptions);
+        _fpsMode.SetOptionToolTips(_toolTip, SettingHelp.FrameRateOptions);
+        _x265ContentProfile.SetOptionToolTips(_toolTip, SettingHelp.X265ContentOptions);
+        _audioMode.SetOptionToolTips(_toolTip, SettingHelp.AudioModeOptions);
+
+        _toolTip.SetToolTip(_crf, SettingHelp.Crf);
+        _toolTip.SetToolTip(_nvencCq, SettingHelp.NvencCq);
+        _toolTip.SetToolTip(_x265Preset, SettingHelp.X265Preset);
+        _toolTip.SetToolTip(_nvencPreset, SettingHelp.NvencPreset);
+        _toolTip.SetToolTip(_gop, SettingHelp.Gop);
+        _toolTip.SetToolTip(_fastStart, SettingHelp.FastStart);
+        _toolTip.SetToolTip(_audioGain, SettingHelp.AudioGain);
+        _toolTip.SetToolTip(_peakLimiter, SettingHelp.PeakLimiter);
+        _toolTip.SetToolTip(_loudnessTarget, SettingHelp.LoudnessTarget);
+        _toolTip.SetToolTip(_truePeakTarget, SettingHelp.TruePeakTarget);
+        _toolTip.SetToolTip(_audioBitrate, SettingHelp.AudioBitrate);
 
         var root = new TableLayoutPanel
         {
