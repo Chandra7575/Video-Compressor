@@ -32,7 +32,7 @@ internal sealed class ComparisonPreviewDialog : Form
         MaximizeBox = false;
         MinimizeBox = false;
         ShowInTaskbar = false;
-        ClientSize = new Size(510, 275);
+        ClientSize = new Size(540, 300);
         Font = new Font("Segoe UI", 9f);
 
         decimal maxStart = (decimal)Math.Max(0, _sourceDuration - 0.10);
@@ -53,7 +53,7 @@ internal sealed class ComparisonPreviewDialog : Form
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
         root.RowStyles.Add(new RowStyle(SizeType.Absolute, 58));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
 
         TimeSpan sourceTime = TimeSpan.FromSeconds(_sourceDuration);
         string sourceDurationText = sourceTime.TotalHours >= 1
@@ -83,7 +83,16 @@ internal sealed class ComparisonPreviewDialog : Form
             ForeColor = Color.DimGray
         }, 0, 3);
 
-        var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, WrapContents = false, Padding = new Padding(0, 6, 0, 0) };
+        var buttons = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            FlowDirection = FlowDirection.RightToLeft,
+            WrapContents = false,
+            Padding = new Padding(0, 6, 0, 0),
+            Margin = Padding.Empty
+        };
         var cancel = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
         var create = new Button { Text = "Create preview", AutoSize = true, DialogResult = DialogResult.OK };
         buttons.Controls.Add(cancel);
