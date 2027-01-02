@@ -90,62 +90,33 @@ internal sealed class MainForm : Form
         _toolTip.AutoPopDelay = 12000;
         _toolTip.ShowAlways = true;
 
-        _encoder.SetOptionToolTips(_toolTip, new Dictionary<string, string>
-        {
-            ["CPU x265"] = "Software HEVC encoding on the CPU. Usually slower than NVENC, but offers strong compression efficiency and detailed preset/CRF control. Best when encoding time is less important than file size.",
-            ["NVIDIA NVENC"] = "Hardware HEVC encoding on a supported NVIDIA GPU. Usually much faster and reduces CPU load. Use CQ and the NVENC preset to balance quality, speed, and file size."
-        });
-        _resolution.SetOptionToolTips(_toolTip, new Dictionary<string, string>
-        {
-            ["Original"] = "Keep the source video's width and height. No resolution downscale is applied.",
-            ["720p"] = "Fit the source inside an orientation-aware 720p limit: 1280×720 landscape, 720×1280 portrait, or 720×720 square. Keeps aspect ratio and never upscales smaller sources."
-        });
-        _fpsMode.SetOptionToolTips(_toolTip, new Dictionary<string, string>
-        {
-            [FrameRateModes.Auto] = "Automatic mode: sources above 30 FPS are converted to 29.97 FPS; lower-rate sources keep their original frame cadence.",
-            [FrameRateModes.KeepSource] = "Do not apply an FPS conversion filter. Preserve the source presentation timestamps and cadence, including variable-frame-rate timing.",
-            [FrameRateModes.Force2997] = "Convert to constant 29.97 FPS (30000/1001). Frames may be duplicated or dropped to reach the target cadence."
-        });
-        _x265ContentProfile.SetOptionToolTips(_toolTip, new Dictionary<string, string>
-        {
-            [X265ContentProfiles.Standard] = "Use the standard x265 adaptive-quantization behavior. This is the neutral/default choice for mixed content.",
-            [X265ContentProfiles.CgLineArt] = "Uses x265 AQ mode 4 with edge information. Intended for CG, animation, and line art; compare previews because results depend on the source.",
-            [X265ContentProfiles.DarkScenes] = "Uses x265 AQ mode 3 with a dark-scene bias. Intended for dark or low-light material; compare previews because it is not universally better."
-        });
-        _audioMode.SetOptionToolTips(_toolTip, new Dictionary<string, string>
-        {
-            ["Keep original"] = "Copy each original audio stream when MP4 supports its codec. This avoids audio re-encoding. Incompatible audio may be converted to AAC as a fallback.",
-            ["Gain (%)"] = "Scale audio amplitude by a percentage. 100% leaves audio unchanged and can use stream copy; below 100% lowers volume, above 100% raises it and may need peak limiting.",
-            ["EBU R128"] = "Measure and normalize integrated loudness in a two-pass process. Audio is re-encoded to AAC using the selected loudness, true-peak, and bitrate settings."
-        });
-        _qualityMetricMode.SetOptionToolTips(_toolTip, new Dictionary<string, string>
-        {
-            ["Auto (VMAF → SSIM)"] = "Try VMAF first when FFmpeg includes libvmaf; fall back to SSIM when it is unavailable. The chosen metric stays consistent for the assessment.",
-            ["VMAF only"] = "Use VMAF (typically 0–100). Requires an FFmpeg build with libvmaf; there is no SSIM fallback in this mode.",
-            ["SSIM only"] = "Use structural similarity (0–1, with values closer to 1 indicating greater similarity). Does not require libvmaf. SSIM and VMAF scores are not directly comparable."
-        });
+        _encoder.SetOptionToolTips(_toolTip, SettingHelp.EncoderOptions);
+        _resolution.SetOptionToolTips(_toolTip, SettingHelp.ResolutionOptions);
+        _fpsMode.SetOptionToolTips(_toolTip, SettingHelp.FrameRateOptions);
+        _x265ContentProfile.SetOptionToolTips(_toolTip, SettingHelp.X265ContentOptions);
+        _audioMode.SetOptionToolTips(_toolTip, SettingHelp.AudioModeOptions);
+        _qualityMetricMode.SetOptionToolTips(_toolTip, SettingHelp.QualityMetricOptions);
 
-        _toolTip.SetToolTip(_inputFolder, "Folder containing the source MP4 or MPEG-TS videos. Scanning reads media metadata and does not modify source files.");
-        _toolTip.SetToolTip(_recursive, "Include videos in all nested subfolders under the selected source folder.");
-        _toolTip.SetToolTip(_outputFolderName, "Name of the output folder created inside the source folder. Compressed files and batch reports are written there.");
-        _toolTip.SetToolTip(_crf, "x265 Constant Rate Factor. Lower values target higher visual quality and usually create larger files; higher values target lower quality and usually create smaller files. The best value depends on the source.");
-        _toolTip.SetToolTip(_nvencCq, "NVENC Constant Quality value. Lower values target higher quality and usually larger files; higher values target lower quality and usually smaller files. It is not numerically equivalent to x265 CRF.");
-        _toolTip.SetToolTip(_x265Preset, "x265 speed/compression preset. ultrafast is the fastest and generally least compression-efficient; veryslow is the slowest and generally most compression-efficient. Slower presets can take much longer; they do not change the CRF target.");
-        _toolTip.SetToolTip(_nvencPreset, "NVENC encoder preset from p1 (fastest) to p7 (slowest). Higher presets spend more time on encoding decisions and can improve compression efficiency, at the cost of speed. Actual differences depend on GPU generation.");
-        _toolTip.SetToolTip(_gop, "Maximum keyframe interval in seconds. Shorter intervals improve seeking and recovery but can increase file size; longer intervals can improve compression efficiency but make seeking less frequent.");
-        _toolTip.SetToolTip(_fastStart, "Move MP4 index metadata to the beginning of the file. Helps playback start before the whole file is downloaded; does not change encoded video quality.");
-        _toolTip.SetToolTip(_qualityAssessmentEnabled, "Run an additional decode/comparison pass after encoding to compare the output with the source. This takes extra time. An assessment failure does not invalidate an otherwise successful output.");
-        _toolTip.SetToolTip(_resumeBatch, "Save a checkpoint in the output folder. On the next run, skip only files whose source, settings, and output still pass validation. Failed or interrupted items are retried.");
-        _toolTip.SetToolTip(_discardIfNotSmaller, "After a new temporary MP4 is fully encoded and validated, discard it when its final size is equal to or larger than the source. Only the uncommitted temporary candidate is deleted; source files and existing outputs are not removed.");
-        _toolTip.SetToolTip(_resetCheckpointButton, "Delete the resume manifest only. Existing MP4 outputs are not deleted or overwritten.");
-
-        _toolTip.SetToolTip(_audioGain, "Audio amplitude as a percentage: 90% is about -0.92 dB, 100% is unchanged, and 110% is about +0.83 dB. Any value other than 100% requires AAC re-encoding.");
-        _toolTip.SetToolTip(_peakLimiter, "When Gain (%) exceeds 100%, enable oversampled look-ahead peak limiting to reduce clipping risk. It adds processing and headroom before AAC encoding; decoded AAC peaks can still vary.");
-        _toolTip.SetToolTip(_loudnessTarget, "Target integrated loudness for EBU R128 normalization. A value closer to 0 LUFS is louder; more-negative values are quieter. -16 LUFS is a common online-video target, not a universal delivery standard.");
-        _toolTip.SetToolTip(_truePeakTarget, "Maximum target peak level in dBTP for loudness normalization or gain limiting. More-negative values leave more peak headroom.");
-        _toolTip.SetToolTip(_audioBitrate, "AAC bitrate for each audio track when re-encoding is required. Higher bitrates use more space and generally preserve more audio detail.");
-        _toolTip.SetToolTip(_compareButton, "Create a short synchronized side-by-side MP4: original on the left and encoded preview on the right. Uses the selected video's Global or Custom profile and does not change batch outputs.");
-        _toolTip.SetToolTip(_benchmarkButton, "Test several CPU x265 CRF values on samples from the selected video. VMAF/SSIM checks the worst sample against your threshold. The recommendation is the smallest estimated output among candidates that pass. It changes settings only when you apply it.");
+        _toolTip.SetToolTip(_inputFolder, SettingHelp.InputFolder);
+        _toolTip.SetToolTip(_recursive, SettingHelp.Recursive);
+        _toolTip.SetToolTip(_outputFolderName, SettingHelp.OutputFolderName);
+        _toolTip.SetToolTip(_crf, SettingHelp.Crf);
+        _toolTip.SetToolTip(_nvencCq, SettingHelp.NvencCq);
+        _toolTip.SetToolTip(_x265Preset, SettingHelp.X265Preset);
+        _toolTip.SetToolTip(_nvencPreset, SettingHelp.NvencPreset);
+        _toolTip.SetToolTip(_gop, SettingHelp.Gop);
+        _toolTip.SetToolTip(_fastStart, SettingHelp.FastStart);
+        _toolTip.SetToolTip(_audioGain, SettingHelp.AudioGain);
+        _toolTip.SetToolTip(_peakLimiter, SettingHelp.PeakLimiter);
+        _toolTip.SetToolTip(_loudnessTarget, SettingHelp.LoudnessTarget);
+        _toolTip.SetToolTip(_truePeakTarget, SettingHelp.TruePeakTarget);
+        _toolTip.SetToolTip(_audioBitrate, SettingHelp.AudioBitrate);
+        _toolTip.SetToolTip(_qualityAssessmentEnabled, SettingHelp.QualityAssessment);
+        _toolTip.SetToolTip(_resumeBatch, SettingHelp.ResumeBatch);
+        _toolTip.SetToolTip(_discardIfNotSmaller, SettingHelp.DiscardIfNotSmaller);
+        _toolTip.SetToolTip(_resetCheckpointButton, SettingHelp.ResetCheckpoint);
+        _toolTip.SetToolTip(_compareButton, SettingHelp.Compare);
+        _toolTip.SetToolTip(_benchmarkButton, SettingHelp.Benchmark);
 
         BuildGrid();
         Controls.Add(BuildLayout());
