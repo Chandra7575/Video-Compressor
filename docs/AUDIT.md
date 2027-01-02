@@ -453,3 +453,12 @@ Static source review performed: project XML parsed; all C# files were checked fo
 - This is intended to apply centrally to ComboBoxes in the main workspace and themed dialogs, including per-file settings and Auto-Tune.
 - No encoder arguments, settings values, event handlers, profiles, or batch behavior were intentionally changed.
 - Windows CI build and visual validation are separate checks. After building, manually inspect the collapsed fields and open lists on the user's Windows 10 display, including focus, keyboard selection, enabled/disabled controls, and per-file dialogs.
+
+
+## Radio-button setting choices
+
+- Feedback suggested that several dropdowns were unnecessary because their option lists are short. Converted the two- and three-option groups to visible native RadioButton controls through the shared `RadioChoiceGroup`: encoder, output resolution, frame rate, x265 content profile, audio mode, quality metric, Auto-Tune metric, and Auto-Tune sample count.
+- Kept x265 preset (9 choices) and NVENC preset (7 choices) as dropdowns, where a compact list remains more appropriate.
+- Applied the same radio choices in the global settings page, per-file profile dialog, and Auto-Tune dialog to avoid inconsistent interaction patterns.
+- The new control exposes the same selected string/index semantics to existing UI logic. Persisted setting names/values, profile JSON, encoder option mapping, and event-driven state updates remain unchanged.
+- Manual Windows validation should check wrapped labels, radio selection with mouse and arrow keys, disabled state while a batch is active, settings persistence after restart, and per-file profile save/reload.
