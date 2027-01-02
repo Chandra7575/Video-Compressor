@@ -4,7 +4,9 @@ internal static class UiTheme
 {
     public static readonly Color Canvas = Color.FromArgb(244, 247, 251);
     public static readonly Color Surface = Color.White;
-    public static readonly Color DropDownSurface = Color.FromArgb(239, 245, 253);
+    public static readonly Color DropDownSurface = Color.FromArgb(224, 237, 253);
+    public static readonly Color DropDownBorder = Color.FromArgb(111, 145, 190);
+    public static readonly Color DropDownHover = Color.FromArgb(208, 226, 249);
     public static readonly Color Navy = Color.FromArgb(27, 43, 67);
     public static readonly Color Ink = Color.FromArgb(33, 45, 62);
     public static readonly Color Muted = Color.FromArgb(103, 116, 134);
@@ -46,12 +48,7 @@ internal static class UiTheme
                     textBox.BorderStyle = BorderStyle.FixedSingle;
                     break;
                 case ComboBox comboBox:
-                    // Keep the native raised edge and dedicated arrow area obvious.
-                    // The tinted face separates selectable fields from plain text boxes/cards.
-                    comboBox.BackColor = DropDownSurface;
-                    comboBox.ForeColor = Ink;
-                    comboBox.FlatStyle = FlatStyle.Standard;
-                    comboBox.Font = new Font("Segoe UI", 9.5f);
+                    StyleComboBox(comboBox);
                     break;
                 case NumericUpDown numeric:
                     numeric.BackColor = Surface;
@@ -78,6 +75,84 @@ internal static class UiTheme
             if (control.HasChildren)
                 ApplyToControls(control.Controls);
         }
+    }
+
+    private static void StyleComboBox(ComboBox comboBox)
+    {
+        comboBox.ForeColor = Ink;
+        comboBox.BackColor = DropDownSurface;
+        comboBox.Font = new Font("Segoe UI", 9.5f);
+        comboBox.FlatStyle = FlatStyle.Standard;
+
+        // Windows can ignore BackColor for a themed native ComboBox.
+        // Owner drawing makes the collapsed selection field visibly distinct.
+        comboBox.DrawMode = DrawMode.OwnerDrawFixed;
+        comboBox.ItemHeight = 23;
+        comboBox.DrawItem -= DrawComboBoxItem;
+        comboBox.DrawItem += DrawComboBoxItem;
+    }
+
+    private static void DrawComboBoxItem(object? sender, DrawItemEventArgs e)
+    {
+        if (sender is not ComboBox comboBox || e.Bounds.Width <= 0 || e.Bounds.Height <= 0)
+            return;
+
+        bool isEditField = (e.State & DrawItemState.ComboBoxEdit) != 0;
+        bool isSelected = (e.State & DrawItemState.Selected) != 0;
+
+        Color background = isEditField
+            ? DropDownSurface
+            : isSelected ? Accent : Surface;
+        Color foreground = isEditField
+            ? Navy
+            : isSelected ? Color.White : Ink;
+
+        using (var backgroundBrush = new SolidBrush(background))
+            e.Graphics.FillRectangle(backgroundBrush, e.Bounds);
+
+        // The collapsed field gets a left accent rail and a defined outline.
+        // The actual arrow button remains native, so mouse, keyboard and popup
+        // behavior continue to be provided by the Windows Forms ComboBox.
+        if (isEditField)
+        {
+            using (var accentBrush = new SolidBrush(Accent))
+                e.Graphics.FillRectangle(accentBrush, e.Bounds.Left, e.Bounds.Top, 4, e.Bounds.Height);
+
+            Color borderColor = comboBox.Focused ? Accent : DropDownBorder;
+            float borderWidth = comboBox.Focused ? 2f : 1f;
+            using var borderPen = new Pen(borderColor, borderWidth);
+            e.Graphics.DrawRectangle(
+                borderPen,
+                e.Bounds.Left,
+                e.Bounds.Top,
+                Math.Max(0, e.Bounds.Width - 1),
+                Math.Max(0, e.Bounds.Height - 1));
+        }
+        else if (isSelected)
+        {
+            using var markerBrush = new SolidBrush(Color.White);
+            e.Graphics.FillRectangle(markerBrush, e.Bounds.Left, e.Bounds.Top, 3, e.Bounds.Height);
+        }
+
+        string itemText = e.Index >= 0 && e.Index < comboBox.Items.Count
+            ? comboBox.GetItemText(comboBox.Items[e.Index])
+            : comboBox.Text;
+
+        var textBounds = Rectangle.Inflate(e.Bounds, -10, 0);
+        if (isEditField)
+        {
+            textBounds.X += 3;
+            textBounds.Width = Math.Max(0, textBounds.Width - 3);
+        }
+
+        TextRenderer.DrawText(
+            e.Graphics,
+            itemText,
+            comboBox.Font,
+            textBounds,
+            foreground,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter |
+            TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
     }
 
     private static void StyleButton(Button button)
