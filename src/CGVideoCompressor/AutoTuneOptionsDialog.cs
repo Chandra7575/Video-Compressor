@@ -56,7 +56,7 @@ internal sealed class AutoTuneOptionsDialog : Form
         root.Controls.Add(new Label
         {
             Text = "Benchmark one selected video using CPU x265. The preset, resolution, FPS mode, GOP, and x265 content profile come from that video's effective settings. Only CRF changes between candidates.",
-            Dock = DockStyle.Fill,
+            Dock = DockStyle.Top,
             AutoSize = true,
             MaximumSize = new Size(680, 0),
             Margin = new Padding(0, 0, 0, 8)
@@ -85,8 +85,8 @@ internal sealed class AutoTuneOptionsDialog : Form
         var info = new Label
         {
             Text = $"Current file profile: {current.Encoder} · {current.Resolution} · {FrameRateModes.Normalize(current.FrameRateMode)} · {current.X265Preset} · {X265ContentProfiles.Normalize(current.X265ContentProfile)}",
-            Dock = DockStyle.Fill,
-            AutoEllipsis = true,
+            AutoSize = true,
+            MaximumSize = new Size(680, 0),
             ForeColor = Color.DimGray
         };
         info.AutoSize = true;
@@ -100,7 +100,7 @@ internal sealed class AutoTuneOptionsDialog : Form
         var warning = new Label
         {
             Text = "Auto-Tune is a sample-based recommendation, not a guarantee. It encodes every candidate and performs VMAF/SSIM comparisons, so it can take several minutes. The minimum score across sample windows must meet the threshold. It does not change your settings unless you choose Apply recommendation.",
-            Dock = DockStyle.Fill,
+            Dock = DockStyle.Top,
             ForeColor = Color.DarkSlateGray,
             AutoSize = true,
             MaximumSize = new Size(680, 0),
