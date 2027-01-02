@@ -1,5 +1,12 @@
 # Changelog
 
+## Dropdown control visibility refinement
+
+- Replaced flat ComboBox rendering with the native Standard appearance so the outline and arrow/button area remain visible without hover.
+- Added a subtle blue-gray field fill to distinguish selectable dropdowns from plain text fields and white cards.
+- Kept native DropDownList behavior and keyboard/focus handling; no setting values or encoding behavior changed.
+
+
 ## UI/UX overhaul — tabbed workspace
 
 - Reorganized the main WinForms window into Queue, Video, Audio, Output & Quality, and Activity tabs.

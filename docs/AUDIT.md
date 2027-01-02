@@ -445,3 +445,10 @@ Static source review performed: project XML parsed; all C# files were checked fo
 - Corrected the shared WinForms theme switch ordering so the more specific TableLayoutPanel and FlowLayoutPanel cases are checked before the base Panel type.
 - Increased the queue source-folder card's row height to preserve usable space for the path field, Browse button, and recursive-scan option at the default window size.
 - Applied the shared theme to both the Auto-Tune configuration dialog and its results dialog.
+
+### Dropdown control refinement
+- User feedback identified that flat dropdowns blended into the white card surface and did not look interactive.
+- Replaced `FlatStyle.Flat` with `FlatStyle.Standard`, which uses the documented native three-dimensional appearance rather than only revealing a raised appearance on hover (`Popup`). Reference: https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.flatstyle.
+- Applied a light blue-gray dropdown field fill, preserving the existing DropDownList selection model. Reference: https://learn.microsoft.com/en-us/dotnet/api/system.windows.forms.combobox.flatstyle.
+- Fluent Dropdown guidance describes a compact selectable field that expands to show available options; the revised treatment makes that interaction affordance clearer in the collapsed state. Reference: https://fluent2.microsoft.design/components/web/react/core/dropdown/usage.
+- Windows dropdown-list guidance confirms that the compact control displays the current selection and expands to present the selectable items. Reference: https://learn.microsoft.com/en-us/windows/apps/design/controls/combo-box.

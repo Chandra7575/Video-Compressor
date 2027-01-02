@@ -4,6 +4,7 @@ internal static class UiTheme
 {
     public static readonly Color Canvas = Color.FromArgb(244, 247, 251);
     public static readonly Color Surface = Color.White;
+    public static readonly Color DropDownSurface = Color.FromArgb(239, 245, 253);
     public static readonly Color Navy = Color.FromArgb(27, 43, 67);
     public static readonly Color Ink = Color.FromArgb(33, 45, 62);
     public static readonly Color Muted = Color.FromArgb(103, 116, 134);
@@ -45,9 +46,12 @@ internal static class UiTheme
                     textBox.BorderStyle = BorderStyle.FixedSingle;
                     break;
                 case ComboBox comboBox:
-                    comboBox.BackColor = Surface;
+                    // Keep the native raised edge and dedicated arrow area obvious.
+                    // The tinted face separates selectable fields from plain text boxes/cards.
+                    comboBox.BackColor = DropDownSurface;
                     comboBox.ForeColor = Ink;
-                    comboBox.FlatStyle = FlatStyle.Flat;
+                    comboBox.FlatStyle = FlatStyle.Standard;
+                    comboBox.Font = new Font("Segoe UI", 9.5f);
                     break;
                 case NumericUpDown numeric:
                     numeric.BackColor = Surface;
