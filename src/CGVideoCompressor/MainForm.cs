@@ -10,24 +10,24 @@ internal sealed class MainForm : Form
     private readonly TextBox _inputFolder = new() { Width = 520, ReadOnly = true };
     private readonly CheckBox _recursive = new() { Text = "Include subfolders", AutoSize = true };
     private readonly TextBox _outputFolderName = new() { Width = 230, Text = "Compressed" };
-    private readonly ChoiceButtonGroup _encoder = new("CPU x265", "NVIDIA NVENC");
-    private readonly ChoiceButtonGroup _resolution = new("Original", "720p");
-    private readonly ChoiceButtonGroup _fpsMode = new(FrameRateModes.Auto, FrameRateModes.KeepSource, FrameRateModes.Force2997);
+    private readonly RadioChoiceGroup _encoder = new("CPU x265", "NVIDIA NVENC");
+    private readonly RadioChoiceGroup _resolution = new("Original", "720p");
+    private readonly RadioChoiceGroup _fpsMode = new(FrameRateModes.Auto, FrameRateModes.KeepSource, FrameRateModes.Force2997);
     private readonly NumericUpDown _crf = MakeNumber(15, 40, 27);
     private readonly NumericUpDown _nvencCq = MakeNumber(15, 35, 24);
     private readonly ComboBox _x265Preset = MakeCombo("ultrafast", "superfast", "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow");
-    private readonly ChoiceButtonGroup _x265ContentProfile = new(X265ContentProfiles.Standard, X265ContentProfiles.CgLineArt, X265ContentProfiles.DarkScenes);
+    private readonly RadioChoiceGroup _x265ContentProfile = new(X265ContentProfiles.Standard, X265ContentProfiles.CgLineArt, X265ContentProfiles.DarkScenes);
     private readonly ComboBox _nvencPreset = MakeCombo("p1", "p2", "p3", "p4", "p5", "p6", "p7");
     private readonly NumericUpDown _gop = MakeNumber(1, 10, 2);
     private readonly CheckBox _fastStart = new() { Text = "MP4 Fast Start", Checked = true, AutoSize = true };
-    private readonly ChoiceButtonGroup _audioMode = new("Keep original", "Gain (%)", "EBU R128");
+    private readonly RadioChoiceGroup _audioMode = new("Keep original", "Gain (%)", "EBU R128");
     private readonly NumericUpDown _audioGain = MakeNumber(0, 200, 100);
     private readonly CheckBox _peakLimiter = new() { Text = "Peak limiter when boosting", Checked = true, AutoSize = true };
     private readonly NumericUpDown _loudnessTarget = MakeDecimalNumber(-24m, -10m, -16m, 1, 0.5m);
     private readonly NumericUpDown _truePeakTarget = MakeDecimalNumber(-9m, 0m, -1.5m, 1, 0.5m);
     private readonly NumericUpDown _audioBitrate = MakeNumber(64, 512, 256);
     private readonly CheckBox _qualityAssessmentEnabled = new() { Text = "Assess quality after encoding", AutoSize = true };
-    private readonly ChoiceButtonGroup _qualityMetricMode = new("Auto (VMAF → SSIM)", "VMAF only", "SSIM only");
+    private readonly RadioChoiceGroup _qualityMetricMode = new("Auto (VMAF → SSIM)", "VMAF only", "SSIM only");
     private readonly CheckBox _resumeBatch = new() { Text = "Resume batch (skip validated completed files)", Checked = true, AutoSize = true };
     private readonly CheckBox _discardIfNotSmaller = new() { Text = "Discard output if not smaller than source", Checked = false, AutoSize = true };
     private readonly Button _resetCheckpointButton = new() { Text = "Reset checkpoint...", AutoSize = true };
@@ -523,7 +523,7 @@ internal sealed class MainForm : Form
 
     private static Control Labeled(string title, Control control)
     {
-        bool choiceButtons = control is ChoiceButtonGroup;
+        bool choiceButtons = control is RadioChoiceGroup;
         var panel = new FlowLayoutPanel
         {
             AutoSize = false, Width = 228, Height = choiceButtons ? 100 : 66, WrapContents = false,
@@ -532,7 +532,7 @@ internal sealed class MainForm : Form
         };
         panel.Controls.Add(new Label { Text = title, AutoSize = true, ForeColor = UiTheme.Muted, Margin = new Padding(0, 0, 0, 5) });
         control.Margin = Padding.Empty;
-        if (control is ChoiceButtonGroup choices)
+        if (control is RadioChoiceGroup choices)
         {
             choices.Width = 218;
             choices.Height = 66;
@@ -2432,7 +2432,7 @@ internal sealed class MainForm : Form
         combo.SelectedIndex = index >= 0 ? index : 0;
     }
 
-    private static void SelectChoice(ChoiceButtonGroup choices, string value)
+    private static void SelectChoice(RadioChoiceGroup choices, string value)
     {
         int index = choices.IndexOf(value);
         choices.SelectedIndex = index >= 0 ? index : 0;
