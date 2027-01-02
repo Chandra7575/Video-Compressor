@@ -1,5 +1,13 @@
 # Changelog
 
+## Contextual settings tooltips
+
+- Added per-option descriptions to the encoder, resolution, frame-rate, x265 content-profile, audio-mode, quality-metric, and Auto-Tune choice groups.
+- Added helper text to CRF/CQ, x265/NVENC presets, GOP interval, MP4 Fast Start, audio gain/limiting/loudness/true-peak/bitrate, quality assessment, resume, and output-size policy controls.
+- Added input-folder, recursive-scan, output-folder, comparison, benchmark, and Auto-Tune threshold/sample-count help.
+- Centralized wording in `SettingHelp.cs` so global and per-file settings stay consistent.
+- Extended tooltip display timing so longer descriptions remain readable. No encoding defaults, stored setting values, or FFmpeg arguments changed.
+
 ## Action button layout correction
 
 - Fixed action buttons appearing vertically clipped in compact layouts such as the source-folder Browse cell and the footer action grid.
