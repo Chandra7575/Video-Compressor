@@ -242,13 +242,19 @@ internal sealed class PerFileSettingsDialog : Form
 
     private static Control Labeled(string label, Control control)
     {
+        bool choiceButtons = control is RadioChoiceGroup;
         var panel = new FlowLayoutPanel
         {
-            AutoSize = false, Width = 245, Height = 68, FlowDirection = FlowDirection.TopDown,
+            AutoSize = false, Width = 245, Height = choiceButtons ? 92 : 68, FlowDirection = FlowDirection.TopDown,
             WrapContents = false, Margin = new Padding(6), BackColor = UiTheme.Canvas
         };
         panel.Controls.Add(new Label { Text = label, AutoSize = true, ForeColor = UiTheme.Muted, Margin = new Padding(0, 0, 0, 5) });
         control.Margin = Padding.Empty;
+        if (control is RadioChoiceGroup choices)
+        {
+            choices.Width = 235;
+            choices.Height = 66;
+        }
         panel.Controls.Add(control);
         return panel;
     }
