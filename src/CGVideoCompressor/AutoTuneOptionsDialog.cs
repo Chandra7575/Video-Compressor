@@ -20,7 +20,7 @@ internal sealed class AutoTuneOptionsDialog : Form
         MaximizeBox = false;
         MinimizeBox = false;
         ShowInTaskbar = false;
-        ClientSize = new Size(620, 455);
+        ClientSize = new Size(720, 570);
         Font = new Font("Segoe UI", 9f);
 
         _toolTip.InitialDelay = 450;
@@ -49,21 +49,33 @@ internal sealed class AutoTuneOptionsDialog : Form
         _endCrf.Value = end;
 
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(14), ColumnCount = 1, RowCount = 4 };
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 76));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 70));
-        root.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         root.Controls.Add(new Label
         {
             Text = "Benchmark one selected video using CPU x265. The preset, resolution, FPS mode, GOP, and x265 content profile come from that video's effective settings. Only CRF changes between candidates.",
             Dock = DockStyle.Fill,
-            AutoSize = false
+            AutoSize = true,
+            MaximumSize = new Size(680, 0),
+            Margin = new Padding(0, 0, 0, 8)
         }, 0, 0);
 
-        var fields = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 4, Padding = new Padding(0, 8, 0, 0) };
+        var fields = new TableLayoutPanel
+        {
+            Dock = DockStyle.Top,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            ColumnCount = 2,
+            RowCount = 4,
+            Padding = new Padding(0, 8, 0, 0),
+            GrowStyle = TableLayoutPanelGrowStyle.FixedSize
+        };
         fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         fields.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        for (int row = 0; row < 4; row++) fields.RowStyles.Add(new RowStyle(SizeType.Percent, 25));
+        for (int row = 0; row < 4; row++)
+            fields.RowStyles.Add(new RowStyle(SizeType.AutoSize));
         fields.Controls.Add(Labeled("Quality metric", _metricMode), 0, 0);
         fields.Controls.Add(Labeled("Sample count", _sampleCount), 1, 0);
         fields.Controls.Add(Labeled("Starting CRF (lower = higher quality)", _startCrf), 0, 1);
@@ -77,20 +89,26 @@ internal sealed class AutoTuneOptionsDialog : Form
             AutoEllipsis = true,
             ForeColor = Color.DimGray
         };
+        info.AutoSize = true;
+        info.MaximumSize = new Size(680, 0);
         fields.Controls.Add(info, 0, 3);
         fields.SetColumnSpan(info, 2);
-        root.Controls.Add(fields, 0, 1);
+        var fieldsHost = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = SystemColors.Control };
+        fieldsHost.Controls.Add(fields);
+        root.Controls.Add(fieldsHost, 0, 1);
 
         var warning = new Label
         {
             Text = "Auto-Tune is a sample-based recommendation, not a guarantee. It encodes every candidate and performs VMAF/SSIM comparisons, so it can take several minutes. The minimum score across sample windows must meet the threshold. It does not change your settings unless you choose Apply recommendation.",
             Dock = DockStyle.Fill,
             ForeColor = Color.DarkSlateGray,
-            AutoSize = false
+            AutoSize = true,
+            MaximumSize = new Size(680, 0),
+            Margin = new Padding(0, 6, 0, 8)
         };
         root.Controls.Add(warning, 0, 2);
 
-        var buttons = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft, WrapContents = false, Padding = new Padding(0, 6, 0, 0) };
+        var buttons = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.RightToLeft, WrapContents = false, Padding = new Padding(0, 6, 0, 0) };
         var cancel = new Button { Text = "Cancel", AutoSize = true, DialogResult = DialogResult.Cancel };
         var run = new Button { Text = "Start benchmark", AutoSize = true };
         run.Click += (_, _) => SaveConfiguration();
@@ -143,9 +161,39 @@ internal sealed class AutoTuneOptionsDialog : Form
 
     private static Control Labeled(string title, Control control)
     {
-        var panel = new FlowLayoutPanel { AutoSize = true, WrapContents = false, FlowDirection = FlowDirection.TopDown, Margin = new Padding(4, 2, 8, 2) };
-        panel.Controls.Add(new Label { Text = title, AutoSize = true, ForeColor = Color.DimGray });
-        panel.Controls.Add(control);
+        bool choiceGroup = control is RadioChoiceGroup;
+        var panel = new TableLayoutPanel
+        {
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Width = 320,
+            ColumnCount = 1,
+            RowCount = 2,
+            Margin = new Padding(4, 4, 8, 6),
+            Padding = Padding.Empty,
+            GrowStyle = TableLayoutPanelGrowStyle.FixedSize
+        };
+        panel.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+        panel.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+        var label = new Label
+        {
+            Text = title,
+            AutoSize = true,
+            MaximumSize = new Size(310, 0),
+            ForeColor = Color.DimGray,
+            Margin = new Padding(0, 0, 0, 5)
+        };
+        control.Margin = Padding.Empty;
+        if (control is RadioChoiceGroup choices)
+        {
+            choices.Width = 300;
+            choices.Height = 76;
+        }
+
+        panel.Controls.Add(label, 0, 0);
+        panel.Controls.Add(control, 0, 1);
         return panel;
     }
 }
